@@ -65,13 +65,21 @@ try {
 export { app, db, auth, storage }
 
 /**
- * Returns whether server-side admin password verification or Firebase Auth is configured.
+ * Returns Firebase Authentication, Storage, and server-endpoint configuration status,
+ * plus the exact list of missing required Firebase Web App environment variables.
  */
 export function getAdminAuthConfigStatus() {
+  const missingFirebaseEnvVars = []
+  if (!firebaseConfig.apiKey) missingFirebaseEnvVars.push('VITE_FIREBASE_API_KEY')
+  if (!firebaseConfig.authDomain) missingFirebaseEnvVars.push('VITE_FIREBASE_AUTH_DOMAIN')
+  if (!(env.VITE_FIREBASE_PROJECT_ID || '').trim()) missingFirebaseEnvVars.push('VITE_FIREBASE_PROJECT_ID')
+  if (!firebaseConfig.appId) missingFirebaseEnvVars.push('VITE_FIREBASE_APP_ID')
+
   return {
     endpointConfigured: Boolean(ADMIN_AUTH_ENDPOINT),
     firebaseAuthConfigured: Boolean(auth),
-    storageConfigured: Boolean(storage)
+    storageConfigured: Boolean(storage),
+    missingFirebaseEnvVars
   }
 }
 
@@ -321,8 +329,27 @@ export function getLatestPublishedBooks(booksList, limit = 3) {
           }
         }
       } catch (err) {
-        console.warn('[Firebase Auth] Admin allowlist check failed:', err?.message)
+        console.warn('[Firebase Auth] Admin allowlist SDK check failed, attempting REST:', err?.message)
       }
+    }
+
+    try {
+      const res = await fetch(
+        `${FIREBASE_DB_URL}/admins/${encodeURIComponent(user.uid)}.json?auth=${encodeURIComponent(tokenResult.token)}`
+      )
+      if (res.ok) {
+        const val = await res.json()
+        if (val === true || val?.admin === true || val?.role === 'admin') {
+          return {
+            isAdmin: true,
+            token: tokenResult.token,
+            uid: user.uid,
+            email: user.email || ''
+          }
+        }
+      }
+    } catch (restErr) {
+      console.warn('[Firebase Auth] Admin allowlist REST check failed:', restErr?.message)
     }
 
     return {
@@ -396,8 +423,13 @@ export function getLatestPublishedBooks(booksList, limit = 3) {
     }
 
     if (!ADMIN_AUTH_ENDPOINT) {
+      const { missingFirebaseEnvVars } = getAdminAuthConfigStatus()
+      const missingText =
+        missingFirebaseEnvVars.length > 0
+          ? ` Missing Firebase environment variables: ${missingFirebaseEnvVars.join(', ')}.`
+          : ''
       throw new Error(
-      'Admin authentication is not configured. Configure Firebase Authentication (VITE_FIREBASE_API_KEY and VITE_FIREBASE_AUTH_DOMAIN) or VITE_ADMIN_AUTH_ENDPOINT.'
+        `Admin authentication is not configured.${missingText} Add them in your hosting environment variables (e.g. Netlify) and redeploy.`
       )
     }
 
