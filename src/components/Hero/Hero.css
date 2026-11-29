@@ -1,0 +1,334 @@
+/* Paper Haven Hero Section */
+.ph-hero-section {
+  width: 100%;
+  background-color: var(--color-warm-ivory, #FAF8F5);
+  padding: 32px 0 44px;
+}
+
+.ph-hero-container {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 0 48px;
+}
+
+.ph-hero-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.22fr;
+  align-items: center;
+  gap: 56px;
+}
+
+/* Left Column */
+.ph-hero-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-right: 20px;
+}
+
+.ph-hero-title {
+  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-size: clamp(2.8rem, 4.8vw, 4.2rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--color-deep-charcoal, #2B2724);
+  letter-spacing: -0.5px;
+  margin: 0 0 20px;
+}
+
+.ph-hero-desc {
+  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+  font-size: 15.5px;
+  line-height: 1.65;
+  color: var(--color-secondary-text, #7A7570);
+  margin: 0 0 32px;
+  max-width: 480px;
+}
+
+.ph-hero-cta-btn {
+  background-color: var(--color-antique-gold, #BA8B4E);
+  color: #FFFFFF;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 28px;
+  min-height: 46px;
+  font-family: var(--font-sans, sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 6px 18px rgba(186, 139, 78, 0.28);
+  transition: all 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ph-hero-cta-btn:hover {
+  background-color: #A6783B;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px rgba(186, 139, 78, 0.38);
+}
+
+.ph-cta-arrow {
+  font-size: 18px;
+  transition: transform 0.2s ease;
+}
+
+.ph-hero-cta-btn:hover .ph-cta-arrow {
+  transform: translateX(4px);
+}
+
+/* Right Column — 3 Arch Pedestals */
+.ph-hero-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.ph-arches-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 22px;
+  width: 100%;
+}
+
+.ph-arch-card {
+  width: 178px;
+  height: 350px;
+  border-radius: 96px 96px 16px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 14px 20px;
+  box-shadow: 0 10px 24px rgba(35, 25, 15, 0.05);
+  cursor: pointer;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease;
+  position: relative;
+  outline: none;
+}
+
+.ph-arch-card:hover,
+.ph-arch-card--active {
+  transform: translateY(-8px);
+  box-shadow: 0 16px 32px rgba(35, 25, 15, 0.1);
+}
+
+.ph-arch-card:nth-child(2) {
+  height: 370px;
+  /* Center arch slightly taller matching screenshot */
+}
+
+.ph-arch-book-wrapper {
+  width: 132px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 800px;
+}
+
+.ph-arch-book-img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1.46;
+  border-radius: 4px;
+  display: block;
+  box-shadow: 0 14px 28px rgba(30, 20, 10, 0.18), -2px 0 5px rgba(0, 0, 0, 0.06);
+  transition: transform 0.3s ease;
+}
+
+.ph-arch-card:hover .ph-arch-book-img {
+  transform: scale(1.03);
+}
+
+.ph-arch-book-fallback {
+  width: 100%;
+  aspect-ratio: 1 / 1.46;
+  border-radius: 4px;
+  background-color: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(186, 139, 78, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-antique-gold, #BA8B4E);
+  font-size: 24px;
+}
+
+/* Pagination Dots */
+.ph-hero-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 26px;
+}
+
+.ph-hero-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #D3CDC4;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.ph-hero-dot--active {
+  background-color: var(--color-antique-gold, #BA8B4E);
+  transform: scale(1.2);
+}
+
+/* Author Quick-Access Row */
+.ph-authors-strip {
+  margin-top: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.ph-author-pill {
+  background-color: var(--color-pill-bg, #ECE8E1);
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  padding: 5px 18px 5px 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+  font-family: var(--font-sans, sans-serif);
+}
+
+.ph-author-pill:hover {
+  background-color: #E2DDD5;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.ph-author-avatar-img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  display: block;
+}
+
+.ph-author-pill-text {
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #4A4540;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Responsive */
+@media (max-width: 1280px) {
+  .ph-hero-container {
+    padding: 0 32px;
+  }
+
+  .ph-hero-grid {
+    gap: 36px;
+  }
+}
+
+@media (max-width: 1080px) {
+  .ph-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+    text-align: center;
+  }
+
+  .ph-hero-left {
+    align-items: center;
+    padding-right: 0;
+  }
+
+  .ph-hero-desc {
+    max-width: 600px;
+  }
+
+  .ph-authors-strip {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .ph-hero-section {
+    padding: 24px 0 36px;
+  }
+
+  .ph-hero-container {
+    padding: 0 20px;
+  }
+
+  .ph-arches-row {
+    gap: 14px;
+  }
+
+  .ph-arch-card {
+    width: clamp(100px, 26vw, 154px);
+    height: 270px;
+    border-radius: 80px 80px 14px 14px;
+    padding: 18px 10px 14px;
+  }
+
+  .ph-arch-card:nth-child(2) {
+    height: 290px;
+  }
+
+  .ph-arch-book-wrapper {
+    width: 100%;
+    max-width: 108px;
+  }
+
+  .ph-authors-strip {
+    margin-top: 36px;
+    gap: 10px;
+  }
+
+  .ph-author-pill {
+    padding: 5px 14px 5px 5px;
+  }
+
+  .ph-author-avatar-img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .ph-author-pill-text {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .ph-hero-container {
+    padding: 0 16px;
+  }
+
+  .ph-arches-row {
+    gap: 8px;
+  }
+
+  .ph-arch-card {
+    width: calc((100% - 16px) / 3);
+    max-width: 108px;
+    height: 196px;
+    border-radius: 56px 56px 10px 10px;
+    padding: 12px 6px 10px;
+  }
+
+  .ph-arch-card:nth-child(2) {
+    height: 214px;
+  }
+
+  .ph-arch-book-wrapper {
+    max-width: 76px;
+  }
+}

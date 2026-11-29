@@ -1,0 +1,253 @@
+/* ==========================================================================
+   DARUL BUSHRA — CART & WHATSAPP ORDERING PAGE
+   ========================================================================== */
+
+.db-cart-layout {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+.db-cart-items-col {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.db-cart-thumb-fallback {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-antique-gold, #BA8B4E);
+  font-size: 20px;
+}
+
+.db-cart-item-unit-price {
+  font-size: 13px;
+  color: #777268;
+  margin-bottom: 2px;
+}
+
+.db-cart-item-subtotal {
+  font-size: 13.5px;
+  color: #25241F;
+}
+
+.db-cart-remove-btn {
+  background: none;
+  border: 1px solid #E6DED0;
+  border-radius: 4px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: #777268;
+  cursor: pointer;
+  min-height: 36px;
+  transition: all 150ms ease;
+}
+
+.db-cart-remove-btn:hover {
+  color: #B71C1C;
+  border-color: #E0C0C0;
+  background-color: #FFF5F5;
+}
+
+.db-continue-browsing-btn {
+  align-self: flex-start;
+}
+
+/* Checkout Column */
+.db-cart-checkout-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.db-checkout-card {
+  background-color: #FFFDF9;
+  border: 1px solid #E6DED0;
+  border-radius: 8px;
+  padding: 24px;
+}
+
+.db-checkout-heading {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #25241F;
+  margin: 0 0 16px;
+}
+
+.db-summary-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.db-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  color: #555149;
+}
+
+.db-summary-row strong {
+  color: #25241F;
+}
+
+.db-summary-row--total {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #E6DED0;
+  font-size: 16px;
+  color: #25241F;
+}
+
+.db-summary-row--total strong {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+/* Customer Form */
+.db-customer-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.db-customer-form .db-checkout-heading {
+  margin-bottom: 4px;
+}
+
+.db-checkout-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.db-checkout-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.db-checkout-label {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #25241F;
+}
+
+.db-req {
+  color: #C62828;
+}
+
+.db-checkout-input,
+.db-checkout-textarea {
+  width: 100%;
+  padding: 11px 13px;
+  min-height: 44px;
+  background-color: #FAF8F5;
+  border: 1px solid #E6DED0;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14.5px;
+  color: #25241F;
+  outline: none;
+  transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
+.db-checkout-input:focus,
+.db-checkout-textarea:focus {
+  border-color: #BA8B4E;
+  background-color: #FFFDF9;
+  box-shadow: 0 0 0 3px rgba(186, 139, 78, 0.12);
+}
+
+.db-checkout-input.has-error,
+.db-checkout-textarea.has-error {
+  border-color: #C62828;
+}
+
+.db-field-error {
+  font-size: 12px;
+  color: #B71C1C;
+}
+
+.db-checkout-error-box {
+  background-color: #FFF5F5;
+  border: 1px solid #F0C4C4;
+  color: #B71C1C;
+  padding: 10px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.db-whatsapp-handoff-box {
+  background-color: #F4F9F4;
+  border: 1px solid #BDD8BE;
+  color: #255A29;
+  padding: 12px 14px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.db-whatsapp-order-btn {
+  width: 100%;
+  min-height: 48px;
+  padding: 13px 20px;
+  background-color: #25241F;
+  color: #FFFDF9;
+  border: 1px solid #BA8B4E;
+  border-radius: 6px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 14.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+
+.db-whatsapp-order-btn:hover {
+  background-color: #141310;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(37, 36, 31, 0.14);
+}
+
+@media (max-width: 960px) {
+  .db-cart-layout {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .db-checkout-card {
+    padding: 18px 16px;
+  }
+
+  .db-checkout-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .db-continue-browsing-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .db-checkout-input,
+  .db-checkout-textarea {
+    font-size: 16px;
+  }
+}

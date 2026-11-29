@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" width="240" height="340">
+  <defs>
+    <radialGradient id="glowHeart" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF416C" />
+      <stop offset="70%" stop-color="#8A0829" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="240" height="340" rx="3" fill="#FFFFFF" />
+  <rect x="0" y="160" width="240" height="180" fill="#0E0E12" />
+  <rect x="0" y="0" width="8" height="340" fill="rgba(0,0,0,0.06)" />
+  
+  <text x="120" y="32" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="6.5" font-weight="700" letter-spacing="1.5" fill="#999" text-anchor="middle">THE GROUNDBREAKING BESTSELLER</text>
+  <text x="120" y="55" font-family="'Playfair Display', Georgia, serif" font-size="14" font-weight="700" letter-spacing="2" fill="#1A1A1A" text-anchor="middle">DANIEL GOLEMAN</text>
+  
+  <text x="120" y="90" font-family="'Playfair Display', Georgia, serif" font-size="22" font-weight="700" fill="#111" text-anchor="middle">Emotional</text>
+  <text x="120" y="114" font-family="'Playfair Display', Georgia, serif" font-size="22" font-weight="700" fill="#111" text-anchor="middle">Intelligence</text>
+  
+  <text x="120" y="136" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="8" fill="#555" text-anchor="middle">Why it can matter</text>
+  <text x="120" y="148" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="8" font-weight="600" fill="#222" text-anchor="middle">more than IQ</text>
+  
+  <!-- Glowing head silhouette on bottom dark area -->
+  <circle cx="120" cy="245" r="40" fill="url(#glowHeart)" opacity="0.8" />
+  <path d="M 120 220 C 105 200 85 220 120 255 C 155 220 135 200 120 220 Z" fill="#E63946" opacity="0.9" />
+  <circle cx="120" cy="235" r="14" fill="#FFB703" opacity="0.6" />
+</svg>

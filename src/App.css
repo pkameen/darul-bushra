@@ -1,0 +1,763 @@
+/* ==========================================================================
+   DARUL BUSHRA — LUXURY BOOKSTORE DEMONSTRATION & ROUTE VIEWS
+   ========================================================================== */
+
+/* ==========================================================================
+   PAPER HAVEN — ROOT VIEWPORT & DESKTOP CANVAS CONTAINER
+   ========================================================================== */
+.ph-app-viewport {
+  min-height: 100vh;
+  background-color: #EAE6DF;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 24px 20px;
+  box-sizing: border-box;
+}
+
+.ph-app-canvas {
+  width: 100%;
+  max-width: 1380px;
+  background-color: var(--color-warm-ivory, #FAF8F5);
+  border-radius: 28px;
+  box-shadow: 0 18px 48px rgba(35, 25, 15, 0.08);
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - 48px);
+  position: relative;
+}
+
+@media (max-width: 1080px) {
+  .ph-app-viewport {
+    padding: 0;
+    background-color: var(--color-warm-ivory, #FAF8F5);
+  }
+
+  .ph-app-canvas {
+    border-radius: 0;
+    box-shadow: none;
+    min-height: 100vh;
+  }
+}
+
+.db-main-content {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   SHARED LUXURY LAYOUT CONTAINERS
+   ========================================================================== */
+.db-page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 24px 80px;
+  width: 100%;
+}
+
+/* ==========================================================================
+   HERO EDITORIAL SECTION
+   ========================================================================== */
+.db-hero-section {
+  text-align: center;
+  padding: 64px 20px 48px;
+  background: radial-gradient(circle at 50% 20%, #FFFDF9 0%, #F8F5EE 100%);
+  border-bottom: 1px solid #E6DED0;
+  position: relative;
+}
+
+.db-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #AE9360;
+  background: rgba(174, 147, 96, 0.08);
+  border: 1px solid rgba(174, 147, 96, 0.25);
+  padding: 6px 16px;
+  border-radius: 999px;
+  margin-bottom: 24px;
+}
+
+.db-hero-badge::before {
+  content: '✦';
+  font-size: 9px;
+  color: #AE9360;
+}
+
+.db-hero-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(36px, 5.5vw, 64px);
+  font-weight: 700;
+  color: #25241F;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  margin: 0 auto 18px;
+  max-width: 860px;
+}
+
+.db-hero-subtitle {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-style: italic;
+  color: #777268;
+  max-width: 680px;
+  margin: 0 auto 32px;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   LIVE CART INTERACTION BAR (FOR INSTANT TESTING)
+   ========================================================================== */
+.db-test-bar-container {
+  max-width: 1200px;
+  margin: 36px auto 0;
+  padding: 0 24px;
+  width: 100%;
+}
+
+.db-test-callout {
+  background-color: #FFFDF9;
+  border: 1px solid #E6DED0;
+  border-radius: 6px;
+  padding: 20px 24px;
+  margin: 0 auto;
+  max-width: 820px;
+  text-align: left;
+  box-shadow: 0 4px 12px rgba(37, 36, 31, 0.03);
+}
+
+.db-test-callout-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.db-test-callout-title {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #25241F;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.db-test-callout-badge {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  color: #AE9360;
+  background: rgba(174, 147, 96, 0.1);
+  padding: 3px 10px;
+  border-radius: 4px;
+}
+
+.db-test-callout-desc {
+  font-size: 13.5px;
+  color: #777268;
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+
+.db-test-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.db-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 250ms ease;
+  border: 1px solid transparent;
+}
+
+.db-btn-primary {
+  background-color: #25241F;
+  color: #FFFDF9;
+  border-color: #25241F;
+}
+
+.db-btn-primary:hover {
+  background-color: #141310;
+  border-color: #141310;
+  transform: translateY(-1px);
+}
+
+.db-btn-secondary {
+  background-color: transparent;
+  color: #25241F;
+  border-color: #AE9360;
+}
+
+.db-btn-secondary:hover {
+  background-color: rgba(174, 147, 96, 0.08);
+  border-color: #8C7549;
+}
+
+.db-btn-clear {
+  background-color: transparent;
+  color: #777268;
+  border-color: #E6DED0;
+}
+
+.db-btn-clear:hover {
+  color: #9E3A3A;
+  border-color: #E0C0C0;
+  background-color: #FFF5F5;
+}
+
+/* ==========================================================================
+   FEATURED KITABS & CATALOGUE GRID
+   ========================================================================== */
+.db-section-header {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.db-section-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 36px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #25241F;
+  margin-bottom: 8px;
+}
+
+.db-section-subtitle {
+  font-size: 14.5px;
+  color: #777268;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.db-kitabs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 32px;
+  margin-bottom: 64px;
+}
+
+.db-kitab-card {
+  background-color: #FFFDF9;
+  border: 1px solid #E6DED0;
+  border-radius: 6px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease;
+}
+
+.db-kitab-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px -4px rgba(37, 36, 31, 0.08);
+  border-color: #C2AA7D;
+}
+
+.db-kitab-cover-placeholder {
+  height: 240px;
+  background: linear-gradient(135deg, #25241F 0%, #383630 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  position: relative;
+  border-bottom: 2px solid #AE9360;
+}
+
+.db-kitab-cover-arch {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  border: 1px solid rgba(174, 147, 96, 0.35);
+  pointer-events: none;
+}
+
+.db-kitab-cover-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #FFFDF9;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+.db-kitab-cover-author {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #C2AA7D;
+}
+
+.db-kitab-body {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.db-kitab-name {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #25241F;
+  margin-bottom: 4px;
+}
+
+.db-kitab-author {
+  font-size: 12.5px;
+  color: #777268;
+  margin-bottom: 12px;
+}
+
+.db-kitab-meta {
+  font-size: 12px;
+  color: #777268;
+  background-color: #F8F5EE;
+  padding: 6px 10px;
+  border-radius: 4px;
+  margin-bottom: 16px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.db-kitab-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.db-kitab-price {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: #25241F;
+}
+
+/* ==========================================================================
+   CART PAGE VIEW
+   ========================================================================== */
+.db-cart-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 40px 20px 80px;
+}
+
+.db-cart-header {
+  border-bottom: 1px solid #E6DED0;
+  padding-bottom: 20px;
+  margin-bottom: 32px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.db-cart-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(26px, 5vw, 38px);
+  color: #25241F;
+  margin: 0 0 6px;
+}
+
+.db-cart-empty {
+  text-align: center;
+  padding: 64px 20px;
+  background-color: #FFFDF9;
+  border: 1px dashed #E6DED0;
+  border-radius: 6px;
+}
+
+.db-cart-empty-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(22px, 4vw, 28px);
+  color: #25241F;
+  margin-bottom: 8px;
+}
+
+.db-cart-empty-desc {
+  font-size: 14px;
+  color: #777268;
+  margin-bottom: 24px;
+}
+
+.db-cart-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-bottom: 32px;
+}
+
+.db-cart-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #FFFDF9;
+  border: 1px solid #E6DED0;
+  border-radius: 6px;
+  padding: 16px 20px;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+
+.db-cart-item-thumb {
+  width: 64px;
+  height: 90px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid #E6DED0;
+  background-color: #F8F5EE;
+}
+
+.db-cart-item-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.db-cart-item-details {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.db-cart-item-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #25241F;
+  margin-bottom: 4px;
+  overflow-wrap: anywhere;
+}
+
+.db-cart-item-sub {
+  font-size: 12.5px;
+  color: #777268;
+}
+
+.db-cart-item-controls {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.db-qty-selector {
+  display: flex;
+  align-items: center;
+  border: 1px solid #E6DED0;
+  border-radius: 4px;
+  background-color: #F8F5EE;
+}
+
+.db-qty-btn {
+  background: transparent;
+  border: none;
+  width: 36px;
+  height: 36px;
+  font-size: 16px;
+  cursor: pointer;
+  color: #25241F;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 150ms ease;
+}
+
+.db-qty-btn:hover {
+  background-color: #E6DED0;
+}
+
+.db-qty-number {
+  min-width: 32px;
+  text-align: center;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #25241F;
+}
+
+.db-cart-item-price {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #25241F;
+  min-width: 70px;
+  text-align: right;
+}
+
+.db-cart-summary {
+  background-color: #FFFDF9;
+  border: 1px solid #E6DED0;
+  border-radius: 6px;
+  padding: 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.db-cart-total-label {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #777268;
+}
+
+.db-cart-total-value {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #25241F;
+}
+
+/* ==========================================================================
+   SCROLLING TEST SECTION (Demonstrating Sticky Navbar)
+   ========================================================================== */
+.db-scroll-demo {
+  background-color: #FFFDF9;
+  border-top: 1px solid #E6DED0;
+  border-bottom: 1px solid #E6DED0;
+  padding: 64px 24px;
+  text-align: center;
+}
+
+.db-scroll-demo-inner {
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.db-scroll-quote {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 24px;
+  font-style: italic;
+  color: #25241F;
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.db-scroll-author {
+  font-size: 13px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #AE9360;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   FOOTER
+   ========================================================================== */
+.db-footer {
+  background-color: #25241F;
+  color: #FFFDF9;
+  border-top: 1px solid #383630;
+  padding: 48px 24px 32px;
+  margin-top: auto;
+}
+
+.db-footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 24px;
+  border-bottom: 1px solid rgba(230, 222, 208, 0.15);
+  padding-bottom: 24px;
+}
+
+.db-footer-brand {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 22px;
+  letter-spacing: 0.12em;
+  color: #FFFDF9;
+}
+
+.db-footer-copy {
+  font-size: 12px;
+  color: #AE9360;
+  letter-spacing: 0.08em;
+}
+
+.db-footer-firebase-status {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #C2AA7D;
+  margin-top: 12px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+/* ==========================================================================
+   FIREBASE RTDB STYLES & ORDER CONFIRMATION
+   ========================================================================== */
+.db-callout-badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.db-firebase-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(46, 125, 50, 0.1);
+  border: 1px solid rgba(46, 125, 50, 0.3);
+  color: #2E7D32;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 4px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+}
+
+.db-fb-sync-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #777268;
+  margin-top: 6px;
+}
+
+/* Order Success Banner */
+.db-order-success-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  background: linear-gradient(135deg, #FFFDF9 0%, #F5F1E8 100%);
+  border: 1px solid #AE9360;
+  border-left: 5px solid #AE9360;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 28px;
+  box-shadow: 0 4px 16px rgba(174, 147, 96, 0.12);
+  animation: dbBannerSlide 300ms ease forwards;
+}
+
+@keyframes dbBannerSlide {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.db-order-success-icon {
+  font-size: 24px;
+  color: #AE9360;
+  line-height: 1;
+  padding-top: 2px;
+}
+
+.db-order-success-content {
+  flex: 1;
+}
+
+.db-order-success-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 700;
+  color: #25241F;
+  margin: 0 0 6px;
+}
+
+.db-order-success-desc {
+  font-size: 13.5px;
+  color: #25241F;
+  margin: 0 0 10px;
+  line-height: 1.5;
+}
+
+.db-order-meta-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #777268;
+  background: rgba(174, 147, 96, 0.08);
+  padding: 8px 12px;
+  border-radius: 4px;
+}
+
+.db-order-meta-info strong {
+  color: #25241F;
+  font-family: monospace;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 640px) {
+  .db-cart-container {
+    padding: 28px 16px 64px;
+    width: 100%;
+  }
+
+  .db-cart-item {
+    padding: 14px;
+    gap: 14px;
+  }
+
+  .db-cart-item-controls {
+    width: 100%;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid #F0EBE0;
+  }
+
+  .db-cart-item-price {
+    min-width: auto;
+    text-align: left;
+  }
+
+  .db-cart-summary {
+    padding: 18px 16px;
+  }
+
+  .db-cart-summary .db-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .db-order-success-banner {
+    flex-direction: column;
+    padding: 16px;
+  }
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" width="240" height="340">
+  <rect width="240" height="340" rx="3" fill="#FDFBF7" />
+  <rect x="0" y="0" width="8" height="340" fill="rgba(0,0,0,0.06)" />
+  
+  <text x="120" y="44" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="8" font-style="italic" fill="#555" text-anchor="middle">the</text>
+  <text x="120" y="70" font-family="'Playfair Display', Georgia, serif" font-size="21" font-weight="700" fill="#1C2833" text-anchor="middle">Psychology</text>
+  <text x="120" y="88" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="9" font-style="italic" fill="#555" text-anchor="middle">of</text>
+  <text x="120" y="116" font-family="'Playfair Display', Georgia, serif" font-size="28" font-weight="700" fill="#1C2833" text-anchor="middle">Money</text>
+  
+  <!-- Intricate spherical engraving -->
+  <g transform="translate(120, 190)" stroke="#2C3E50" fill="none" opacity="0.85">
+    <circle cx="0" cy="0" r="42" stroke-width="1.2" />
+    <ellipse cx="0" cy="0" rx="42" ry="20" stroke-width="0.8" />
+    <ellipse cx="0" cy="0" rx="42" ry="32" stroke-width="0.8" />
+    <ellipse cx="0" cy="0" rx="20" ry="42" stroke-width="0.8" />
+    <ellipse cx="0" cy="0" rx="32" ry="42" stroke-width="0.8" />
+    <line x1="-42" y1="0" x2="42" y2="0" stroke-width="0.8" />
+    <line x1="0" y1="-42" x2="0" y2="42" stroke-width="0.8" />
+    <circle cx="0" cy="0" r="16" fill="#FDFBF7" stroke-width="1" />
+    <path d="M -8 -8 L 8 8 M -8 8 L 8 -8" stroke-width="0.8" />
+  </g>
+  
+  <text x="120" y="275" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="9.5" font-weight="700" letter-spacing="1.5" fill="#1C2833" text-anchor="middle">MORGAN HOUSEL</text>
+  <line x1="60" y1="284" x2="180" y2="284" stroke="#D5CFBE" stroke-width="0.8" />
+  <text x="120" y="296" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="5.5" font-weight="600" letter-spacing="1" fill="#777" text-anchor="middle">TIMELESS LESSONS ON WEALTH, GREED,</text>
+  <text x="120" y="306" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="5.5" font-weight="600" letter-spacing="1" fill="#777" text-anchor="middle">AND HAPPINESS</text>
+</svg>

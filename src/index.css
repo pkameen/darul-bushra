@@ -1,0 +1,80 @@
+/* ==========================================================================
+   DARUL BUSHRA — GLOBAL DESIGN FOUNDATION & TOKENS
+   Prestigious Islamic Literary Publishing House
+   ========================================================================== */
+
+:root {
+  /* Paper Haven / Warm Ivory Design Palette */
+  --color-warm-ivory: #FAF8F5;
+  --color-paper-white: #FFFFFF;
+  --color-deep-charcoal: #2A2622;
+  --color-deep-charcoal-dark: #1A1816;
+  --color-antique-gold: #BA8B4E;
+  --color-muted-gold: #C59A60;
+  --color-light-gold: #E8D3B4;
+  --color-secondary-text: #7A7570;
+  --color-delicate-border: #E5DFD6;
+  --color-pill-bg: #ECE8E1;
+
+  /* Typography */
+  --font-serif: 'Playfair Display', 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-arabic: 'Amiri', 'Traditional Arabic', serif;
+
+  /* Global Surface Settings */
+  background-color: var(--color-warm-ivory);
+  color: var(--color-deep-charcoal);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--color-warm-ivory);
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--color-warm-ivory);
+  color: var(--color-deep-charcoal);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+#root {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  color: var(--color-deep-charcoal);
+  font-weight: 600;
+  line-height: 1.25;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+}

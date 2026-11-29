@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 440" width="300" height="440">
+  <defs>
+    <linearGradient id="ikigaiBg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#D1E8F2" />
+      <stop offset="60%" stop-color="#C5DFEC" />
+      <stop offset="100%" stop-color="#B7D3E2" />
+    </linearGradient>
+  </defs>
+  <rect width="300" height="440" rx="4" fill="url(#ikigaiBg)" />
+  <rect x="0" y="0" width="12" height="440" fill="rgba(0,0,0,0.06)" />
+  <line x1="12" y1="0" x2="12" y2="440" stroke="rgba(0,0,0,0.06)" stroke-width="1" />
+  
+  <text x="150" y="55" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="8" font-weight="600" letter-spacing="2.5" fill="#3D5A73" text-anchor="middle">THE INTERNATIONAL BESTSELLER</text>
+  
+  <!-- Japanese branch illustration -->
+  <g stroke="#1F364D" fill="none" stroke-linecap="round">
+    <path d="M 40 160 Q 90 140 140 148 T 260 135" stroke-width="2.5" />
+    <path d="M 110 145 Q 130 125 155 120" stroke-width="1.8" />
+    <path d="M 170 146 Q 195 130 220 128" stroke-width="1.6" />
+    <path d="M 75 155 Q 85 170 95 175" stroke-width="1.5" />
+    <path d="M 190 144 Q 200 160 215 168" stroke-width="1.4" />
+  </g>
+  <!-- Blossom petals -->
+  <g fill="#FFFFFF" stroke="#87B0C7" stroke-width="0.8">
+    <circle cx="100" cy="125" r="4.5" />
+    <circle cx="130" cy="115" r="4" />
+    <circle cx="155" cy="118" r="5" />
+    <circle cx="185" cy="122" r="4.5" />
+    <circle cx="215" cy="125" r="4" />
+    <circle cx="240" cy="130" r="3.5" />
+    <circle cx="85" cy="172" r="4" />
+    <circle cx="115" cy="148" r="3.5" />
+    <circle cx="170" cy="155" r="4" />
+    <circle cx="205" cy="165" r="4.2" />
+  </g>
+  <g fill="#1F364D">
+    <circle cx="100" cy="125" r="1.5" />
+    <circle cx="155" cy="118" r="1.5" />
+    <circle cx="185" cy="122" r="1.5" />
+    <circle cx="205" cy="165" r="1.5" />
+  </g>
+  
+  <text x="150" y="240" font-family="'Playfair Display', Georgia, serif" font-size="34" font-weight="700" letter-spacing="9" fill="#1C3854" text-anchor="middle">IKIGAI</text>
+  
+  <text x="150" y="280" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="11" font-weight="600" fill="#2A4B6B" text-anchor="middle">The Japanese Secret</text>
+  <text x="150" y="297" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="11" font-weight="600" fill="#2A4B6B" text-anchor="middle">to a Long and Happy Life</text>
+  
+  <line x1="120" y1="330" x2="180" y2="330" stroke="#89AABF" stroke-width="1" />
+  
+  <text x="150" y="360" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1" fill="#3D5A73" text-anchor="middle">HÉCTOR GARCÍA</text>
+  <text x="150" y="374" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1" fill="#3D5A73" text-anchor="middle">AND FRANCESC MIRALLES</text>
+</svg>

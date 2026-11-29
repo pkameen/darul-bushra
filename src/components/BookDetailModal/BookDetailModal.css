@@ -1,0 +1,356 @@
+/* ==========================================================================
+   DARUL BUSHRA — BOOK DETAIL MODAL
+   ========================================================================== */
+
+.db-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(37, 36, 31, 0.72);
+  backdrop-filter: blur(6px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: dbFadeIn 250ms ease forwards;
+}
+
+@keyframes dbFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.db-modal-card {
+  background-color: #FFFDF9;
+  border: 1px solid #E6DED0;
+  border-radius: 8px;
+  max-width: 880px;
+  width: 100%;
+  max-height: 90vh;
+  overflow-y: auto;
+  position: relative;
+  box-shadow: 0 24px 60px rgba(37, 36, 31, 0.22);
+  animation: dbScaleUp 280ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes dbScaleUp {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.db-modal-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  background: #F8F5EE;
+  border: 1px solid #E6DED0;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  color: #777268;
+  cursor: pointer;
+  transition: all 200ms ease;
+  z-index: 2;
+}
+
+.db-modal-close:hover {
+  background-color: #25241F;
+  color: #FFFDF9;
+  border-color: #25241F;
+}
+
+.db-modal-body {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 36px;
+  padding: 40px;
+}
+
+.db-modal-cover-wrapper {
+  position: relative;
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 16px 36px rgba(37, 36, 31, 0.14);
+  background-color: #F8F5EE;
+  align-self: start;
+}
+
+.db-modal-cover-image {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  transition: transform 300ms ease;
+}
+
+.db-modal-cover-accent-border {
+  position: absolute;
+  inset: 10px;
+  border: 1px solid rgba(174, 147, 96, 0.3);
+  pointer-events: none;
+  border-radius: 4px;
+}
+
+.db-modal-cover-placeholder {
+  aspect-ratio: 3 / 4;
+  background: linear-gradient(135deg, #25241F 0%, #383630 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  color: #FFFDF9;
+}
+
+.db-modal-cover-ornament {
+  font-size: 24px;
+  color: #AE9360;
+  margin-bottom: 12px;
+}
+
+.db-modal-cover-placeholder-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+}
+
+.db-modal-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.db-modal-category {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+
+.db-category-tag {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #AE9360;
+  font-weight: 600;
+  background-color: rgba(174, 147, 96, 0.08);
+  border: 1px solid rgba(174, 147, 96, 0.25);
+  padding: 4px 10px;
+  border-radius: 3px;
+}
+
+.db-featured-tag {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: #25241F;
+  background-color: #F8F5EE;
+  padding: 4px 10px;
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.db-modal-title {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 30px;
+  font-weight: 700;
+  color: #25241F;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+.db-modal-subtitle {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 16px;
+  font-style: italic;
+  color: #777268;
+  margin: 0 0 16px;
+}
+
+.db-modal-author {
+  font-size: 13.5px;
+  color: #25241F;
+  margin-bottom: 20px;
+}
+
+.db-modal-label {
+  color: #777268;
+  margin-right: 6px;
+  text-transform: uppercase;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+}
+
+.db-author-highlight {
+  font-weight: 600;
+  color: #25241F;
+}
+
+.db-modal-specs-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 12px;
+  background-color: #F8F5EE;
+  padding: 16px;
+  border-radius: 6px;
+  border: 1px solid #E6DED0;
+  margin-bottom: 24px;
+}
+
+.db-spec-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.db-spec-label {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #777268;
+  margin-bottom: 2px;
+}
+
+.db-spec-value {
+  font-size: 13px;
+  font-weight: 600;
+  color: #25241F;
+}
+
+.db-modal-separator {
+  height: 1px;
+  background-color: #E6DED0;
+  margin-bottom: 20px;
+}
+
+.db-modal-description {
+  margin-bottom: 28px;
+}
+
+.db-desc-heading {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: #25241F;
+  margin-bottom: 8px;
+}
+
+.db-modal-description p {
+  font-size: 14px;
+  color: #555149;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.db-modal-footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-top: 16px;
+  border-top: 1px solid #E6DED0;
+}
+
+.db-modal-pricing {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.db-modal-price {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 32px;
+  font-weight: 700;
+  color: #25241F;
+}
+
+.db-modal-compare-price {
+  font-size: 16px;
+  color: #777268;
+  text-decoration: line-through;
+}
+
+.db-modal-add-btn {
+  background-color: #25241F;
+  color: #FFFDF9;
+  border: 1px solid #25241F;
+  border-radius: 4px;
+  padding: 12px 28px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  transition: all 250ms ease;
+}
+
+.db-modal-add-btn:hover {
+  background-color: #141310;
+  border-color: #141310;
+  transform: translateY(-1px);
+}
+
+.db-modal-add-btn--added {
+  background-color: #2E7D32;
+  border-color: #2E7D32;
+}
+
+@media (max-width: 768px) {
+  .db-modal-body {
+    grid-template-columns: 1fr;
+    padding: 24px;
+    gap: 24px;
+  }
+
+  .db-modal-cover-wrapper {
+    max-width: 240px;
+    margin: 0 auto;
+  }
+
+  .db-modal-footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .db-modal-pricing {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .db-modal-overlay {
+    padding: 12px;
+  }
+
+  .db-modal-body {
+    padding: 20px 16px;
+    gap: 18px;
+  }
+
+  .db-modal-cover-wrapper {
+    max-width: 200px;
+  }
+
+  .db-modal-title {
+    font-size: 24px;
+  }
+
+  .db-modal-specs-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .db-modal-add-btn {
+    width: 100%;
+    min-height: 44px;
+  }
+}

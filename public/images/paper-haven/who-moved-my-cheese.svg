@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 340" width="240" height="340">
+  <rect width="240" height="340" rx="3" fill="#FFFFFF" />
+  <rect x="0" y="0" width="240" height="24" fill="#C81D25" />
+  <text x="120" y="16" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="7.5" font-weight="700" letter-spacing="1" fill="#FFFFFF" text-anchor="middle">THE #1 BESTSELLER WORLDWIDE</text>
+  
+  <rect x="0" y="0" width="8" height="340" fill="rgba(0,0,0,0.06)" />
+  
+  <text x="120" y="72" font-family="'Playfair Display', Georgia, serif" font-size="30" font-weight="900" fill="#C81D25" text-anchor="middle">Who</text>
+  <text x="120" y="106" font-family="'Playfair Display', Georgia, serif" font-size="30" font-weight="900" fill="#C81D25" text-anchor="middle">Moved</text>
+  <text x="120" y="140" font-family="'Playfair Display', Georgia, serif" font-size="30" font-weight="900" fill="#C81D25" text-anchor="middle">My</text>
+  <text x="120" y="184" font-family="'Playfair Display', Georgia, serif" font-size="32" font-weight="900" fill="#C81D25" text-anchor="middle">Cheese?</text>
+  
+  <!-- Cheese wedge icon in center -->
+  <g transform="translate(120, 152)">
+    <circle cx="0" cy="0" r="18" fill="#F4A261" />
+    <path d="M -12 6 L 12 6 L 0 -12 Z" fill="#E76F51" />
+    <circle cx="-4" cy="2" r="2.5" fill="#FFF" opacity="0.8" />
+    <circle cx="4" cy="-1" r="1.8" fill="#FFF" opacity="0.8" />
+    <circle cx="1" cy="5" r="1.5" fill="#FFF" opacity="0.8" />
+  </g>
+  
+  <!-- Red emblem -->
+  <circle cx="195" cy="210" r="15" fill="#C81D25" />
+  <text x="195" y="213" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="7" font-weight="700" fill="#FFF" text-anchor="middle">28 MIL</text>
+  
+  <text x="120" y="295" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="9" font-weight="700" letter-spacing="2" fill="#333" text-anchor="middle">DR SPENCER JOHNSON</text>
+</svg>
