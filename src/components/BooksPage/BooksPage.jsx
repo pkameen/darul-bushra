@@ -237,14 +237,28 @@ export function BooksPage({
                       )}
 
                       {book.shortDescription && (
-                        <p className="db-catalogue-snippet">{book.shortDescription}</p>
+                        <>
+                          <p className="db-catalogue-snippet">{book.shortDescription}</p>
+                          {book.shortDescription.length > 55 && (
+                            <button
+                              type="button"
+                              className="db-catalogue-readmore-btn"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                if (onSelectBook) onSelectBook(book)
+                              }}
+                            >
+                              Read More
+                            </button>
+                          )}
+                        </>
                       )}
 
                       <div className="db-catalogue-card-footer">
                         <div className="db-catalogue-price-box">
                           <span className="db-catalogue-price">₹{book.price}</span>
                           {book.comparePrice && book.comparePrice > book.price && (
-                          <span className="db-catalogue-compare">₹{book.comparePrice}</span>
+                            <span className="db-catalogue-compare">₹{book.comparePrice}</span>
                           )}
                         </div>
 
@@ -253,9 +267,9 @@ export function BooksPage({
                           className={`db-catalogue-add-btn ${addedBookId === book.id ? 'db-catalogue-add-btn--added' : ''
                             }`}
                           onClick={(e) => handleAddToCart(e, book)}
-                          aria-label={`Add ${book.title} to cards portfolio`}
+                          aria-label={`Add ${book.title} to cart`}
                         >
-                          {addedBookId === book.id ? '✓ In Cards' : 'Add to Cards'}
+                          {addedBookId === book.id ? '✓ Added' : 'Add to Cart'}
                         </button>
                       </div>
                     </div>

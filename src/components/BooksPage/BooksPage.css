@@ -224,6 +224,7 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  min-width: 0;
   transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease;
   cursor: pointer;
   position: relative;
@@ -358,6 +359,22 @@
   overflow: hidden;
 }
 
+.db-catalogue-readmore-btn {
+  display: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: -4px 0 8px;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #9A7338;
+  cursor: pointer;
+  align-self: flex-start;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .db-catalogue-card-footer {
   margin-top: auto;
   display: flex;
@@ -450,6 +467,7 @@
 
   .db-catalogue-controls {
     padding: 16px;
+    margin-bottom: 28px;
   }
 
   .db-catalogue-grid {
@@ -458,16 +476,131 @@
   }
 }
 
-@media (max-width: 520px) {
-  .db-catalogue-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+@media (max-width: 767px) {
+  .db-catalogue-page {
+    padding: 28px 12px 56px;
   }
 
+  .db-catalogue-header {
+    margin-bottom: 24px;
+  }
+
+  .db-catalogue-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .db-catalogue-card {
+    border-radius: 8px;
+  }
+
+  .db-catalogue-card:hover {
+    transform: none;
+  }
+
+  .db-catalogue-cover-box {
+    aspect-ratio: 3 / 4;
+    background-color: #F3EDE2;
+    padding: 8px;
+  }
+
+  .db-catalogue-cover-img {
+    object-fit: contain;
+    object-position: center;
+  }
+
+  .db-catalogue-card:hover .db-catalogue-cover-img {
+    transform: none;
+  }
+
+  .db-catalogue-cover-frame {
+    inset: 5px;
+    border-color: rgba(174, 147, 96, 0.22);
+  }
+
+  .db-catalogue-featured-badge {
+    top: 6px;
+    left: 6px;
+    font-size: 9px;
+    padding: 2px 6px;
+  }
+
+  .db-catalogue-body {
+    padding: 10px 10px 12px;
+    min-width: 0;
+  }
+
+  .db-catalogue-book-title {
+    font-size: 14.5px;
+    line-height: 1.25;
+    margin: 0 0 4px;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .db-catalogue-book-subtitle {
+    display: none;
+  }
+
+  .db-catalogue-scholar {
+    font-size: 11px;
+    margin-bottom: 4px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .db-catalogue-binding {
+    display: none;
+  }
+
+  .db-catalogue-snippet {
+    font-size: 11.5px;
+    line-height: 1.4;
+    margin: 0 0 8px;
+    -webkit-line-clamp: 2;
+  }
+
+  .db-catalogue-readmore-btn {
+    display: inline-flex;
+  }
+
+  .db-catalogue-card-footer {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .db-catalogue-price-box {
+    justify-content: flex-start;
+  }
+
+  .db-catalogue-price {
+    font-size: 17px;
+  }
+
+  .db-catalogue-compare {
+    font-size: 11px;
+  }
+
+  .db-catalogue-add-btn {
+    width: 100%;
+    min-height: 36px;
+    padding: 7px 10px;
+    font-size: 12px;
+    border-radius: 6px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 520px) {
   .db-catalogue-meta-bar {
     flex-direction: column;
     align-items: stretch;
-    gap: 12px;
+    gap: 10px;
   }
 
   .db-catalogue-sort-box {
@@ -478,9 +611,35 @@
     flex: 1;
     min-height: 40px;
   }
+}
+
+@media (max-width: 380px) {
+  .db-catalogue-page {
+    padding: 24px 10px 48px;
+  }
+
+  .db-catalogue-grid {
+    gap: 10px;
+  }
+
+  .db-catalogue-cover-box {
+    padding: 6px;
+  }
+
+  .db-catalogue-body {
+    padding: 9px 9px 11px;
+  }
+
+  .db-catalogue-book-title {
+    font-size: 13.5px;
+  }
+
+  .db-catalogue-price {
+    font-size: 16px;
+  }
 
   .db-catalogue-add-btn {
-    min-height: 40px;
-    padding: 9px 16px;
+    min-height: 34px;
+    font-size: 11.5px;
   }
 }

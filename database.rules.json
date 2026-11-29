@@ -1,0 +1,26 @@
+{
+  "rules": {
+    "books": {
+      ".read": true,
+      ".indexOn": ["published", "status", "publishedAt", "createdAt"],
+      ".write": "auth != null && (auth.token.admin === true || root.child('admins').child(auth.uid).val() === true)"
+    },
+    "gallery": {
+      ".read": true,
+      ".indexOn": ["published", "status", "displayOrder"],
+      ".write": "auth != null && (auth.token.admin === true || root.child('admins').child(auth.uid).val() === true)"
+    },
+    "admins": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "orders": {
+      ".read": "auth != null && (auth.token.admin === true || root.child('admins').child(auth.uid).val() === true)",
+      "$orderId": {
+        ".write": "!data.exists() || (auth != null && (auth.token.admin === true || root.child('admins').child(auth.uid).val() === true))"
+      }
+    }
+  }
+}

@@ -11,6 +11,7 @@ import {
 import {
   getAuth,
   onAuthStateChanged,
+  signInWithEmailAndPassword,
   signInWithCustomToken,
   signOut
 } from 'firebase/auth'
@@ -286,700 +287,872 @@ export function getLatestPublishedBooks(booksList, limit = 3) {
 }
 
 /**
- * Verifies admin password via a configured server-side endpoint / Cloud Function.
- * Never checks passwords against hardcoded values, client env vars, or localStorage.
+ * Verifies whether a signed-in Firebase Auth user is authorized as a DARUL BUSHRA admin.
+ * Checks Firebase Auth custom claims (`admin === true` or `role === 'admin'`)
+ * or the read-only-for-owner `/admins/${uid}` node in Firebase RTDB.
+ * Ordinary authenticated users without admin authorization are denied.
  */
-export async function verifyAdminPassword(password) {
-  if (!password || !password.trim()) {
-    throw new Error('Please enter the admin password.')
+  export async function verifyFirebaseAdminAuthorization(user) {
+    if (!user) {
+      return { isAdmin: false, token: null, uid: '', email: '' }
+    }
+
+    const tokenResult = await user.getIdTokenResult(true)
+    const claims = tokenResult?.claims || {}
+    if (claims.admin === true || claims.role === 'admin') {
+      return {
+        isAdmin: true,
+        token: tokenResult.token,
+        uid: user.uid,
+        email: user.email || ''
+      }
+    }
+
+    if (db) {
+      try {
+        const adminSnap = await get(ref(db, `admins/${user.uid}`))
+        const val = adminSnap.exists() ? adminSnap.val() : null
+        if (val === true || val?.admin === true || val?.role === 'admin') {
+          return {
+            isAdmin: true,
+            token: tokenResult.token,
+            uid: user.uid,
+            email: user.email || ''
+          }
+        }
+      } catch (err) {
+        console.warn('[Firebase Auth] Admin allowlist check failed:', err?.message)
+      }
+    }
+
+    return {
+      isAdmin: false,
+      token: null,
+      uid: user.uid,
+      email: user.email || ''
+    }
   }
 
-  if (!ADMIN_AUTH_ENDPOINT) {
-    throw new Error(
-      'Server-side authentication is not configured. Set VITE_ADMIN_AUTH_ENDPOINT to your Firebase Cloud Function or backend login URL.'
-    )
+  function mapFirebaseAuthError(err) {
+    const code = err?.code || ''
+    if (
+      code === 'auth/invalid-credential' ||
+      code === 'auth/wrong-password' ||
+      code === 'auth/user-not-found'
+    ) {
+      return 'Incorrect email or password.'
+    }
+    if (code === 'auth/invalid-email') {
+      return 'Please enter a valid email address.'
+    }
+    if (code === 'auth/too-many-requests') {
+      return 'Too many failed login attempts. Please wait a moment and try again.'
+    }
+    if (code === 'auth/user-disabled') {
+      return 'This account has been disabled.'
+    }
+    return err?.message || 'Unable to sign in with Firebase Authentication.'
   }
 
-  const res = await fetch(ADMIN_AUTH_ENDPOINT, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ password })
-  })
+  /**
+   * Authenticates an Admin account via Firebase Authentication (Email/Password) when configured,
+   * or via the configured server-side authentication endpoint (`VITE_ADMIN_AUTH_ENDPOINT`).
+   * Never checks hardcoded passwords or stores passwords in browser storage.
+   */
+  export async function loginAdmin({ email = '', password = '' } = {}) {
+    const trimmedEmail = String(email || '').trim()
 
-  let payload = {}
-  try {
-    payload = await res.json()
-  } catch {
-    payload = {}
-  }
+    if (auth) {
+      if (!trimmedEmail) {
+        throw new Error('Please enter your admin email address.')
+      }
+      if (!password || !password.trim()) {
+        throw new Error('Please enter your admin password.')
+      }
 
-  if (!res.ok) {
-    throw new Error(payload?.error || payload?.message || 'Incorrect admin password.')
-  }
+      let cred
+      try {
+        cred = await signInWithEmailAndPassword(auth, trimmedEmail, password)
+      } catch (err) {
+        throw new Error(mapFirebaseAuthError(err))
+      }
 
-  // If the server returns a Firebase Custom Token and Firebase Auth is configured, sign in via Firebase Auth
-  if (payload.firebaseCustomToken) {
-    if (!auth) {
+      const authz = await verifyFirebaseAdminAuthorization(cred.user)
+      if (!authz.isAdmin) {
+        await signOut(auth)
+        throw new Error('Access denied: This account is not authorized as an administrator.')
+      }
+
+      return {
+        token: authz.token,
+        uid: authz.uid,
+        email: authz.email,
+        mode: 'firebase-auth'
+      }
+    }
+
+    if (!password || !password.trim()) {
+      throw new Error('Please enter your admin password.')
+    }
+
+    if (!ADMIN_AUTH_ENDPOINT) {
       throw new Error(
-        'Firebase Authentication is not configured in client config (missing VITE_FIREBASE_API_KEY).'
+      'Admin authentication is not configured. Configure Firebase Authentication (VITE_FIREBASE_API_KEY and VITE_FIREBASE_AUTH_DOMAIN) or VITE_ADMIN_AUTH_ENDPOINT.'
       )
     }
-    const cred = await signInWithCustomToken(auth, payload.firebaseCustomToken)
-    const idToken = await cred.user.getIdToken()
-    return { token: idToken, mode: 'firebase-auth' }
-  }
 
-  if (payload.token) {
-    return { token: payload.token, mode: 'server-token' }
-  }
-
-  throw new Error('Authentication server did not return an authorization token.')
-}
-
-/**
- * Subscribe to Firebase Auth session changes when Firebase Auth is initialized.
- */
-export function subscribeToAdminAuth(callback) {
-  if (!auth) {
-    callback(null)
-    return () => { }
-  }
-  return onAuthStateChanged(auth, async (user) => {
-    if (!user) {
-      callback(null)
-      return
-    }
-    try {
-      const token = await user.getIdToken()
-      callback({ uid: user.uid, token })
-    } catch {
-      callback(null)
-    }
-  })
-}
-
-/**
- * Sign out of Firebase Auth if active.
- */
-export async function signOutAdmin() {
-  if (auth && auth.currentUser) {
-    await signOut(auth)
-  }
-}
-
-/**
- * Resolves the active authorization token for protected admin mutations.
- */
-async function resolveAdminToken(providedToken) {
-  if (auth && auth.currentUser) {
-    const idToken = await auth.currentUser.getIdToken()
-    return { token: idToken, isFirebaseToken: true }
-  }
-  if (typeof providedToken === 'string' && providedToken.trim()) {
-    return { token: providedToken.trim(), isFirebaseToken: false }
-  }
-  throw new Error('Unauthorized: Please sign in as an administrator first.')
-}
-
-/**
- * Uploads a validated image file to Firebase Storage when configured, or compresses
- * it into a compact WebP/JPEG data URI for direct Firebase RTDB storage.
- */
-  async function uploadImageToStoragePath(file, folderPrefix, authToken, compressionOptions) {
-    await resolveAdminToken(authToken)
-
-    const validation = validateImageFile(file)
-    if (!validation.isValid) {
-      throw new Error(validation.error)
-    }
-
-    if (storage) {
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
-      const uniqueSuffix = Math.random().toString(36).slice(2, 7)
-      const fileRef = storageRef(storage, `${folderPrefix}/${Date.now()}-${uniqueSuffix}-${safeName}`)
-      const snapshot = await uploadBytes(fileRef, file, { contentType: file.type })
-      return getDownloadURL(snapshot.ref)
-    }
-
-    return compressImageFileToDataUrl(file, compressionOptions)
-  }
-
-  /**
-   * Uploads or optimizes a book cover image.
-   */
-  export async function uploadBookImageToStorage(file, authToken) {
-    return uploadImageToStoragePath(file, 'books/covers', authToken, {
-      maxWidth: 640,
-      maxHeight: 920,
-      targetBytes: 120 * 1024
-    })
-  }
-
-  /**
-   * Uploads or optimizes a gallery photograph.
-   */
-  export async function uploadGalleryImageToStorage(file, authToken) {
-    return uploadImageToStoragePath(file, 'gallery/photos', authToken, {
-      maxWidth: 1080,
-      maxHeight: 810,
-      targetBytes: 180 * 1024
-    })
-  }
-
-  /**
-   * Listen for real-time changes to the books collection in Firebase RTDB.
-   * STRICTLY uses Firebase-only data — NO sample/dummy/mock books fallback.
-   */
-  export function subscribeToBooks(onBooksUpdate) {
-    let unsubscribeSdk = null
-    let isActive = true
-    let sdkResolved = false
-
-    // Fetch initial snapshot over HTTPS REST so slow/blocked WebSockets never stall loading
-    fetchBooksRest((books, connected, errorMsg) => {
-      if (!isActive || sdkResolved) return
-      onBooksUpdate(books, connected, errorMsg)
-    })
-
-    if (db) {
-      try {
-        const booksRef = ref(db, 'books')
-        unsubscribeSdk = onValue(
-          booksRef,
-          (snapshot) => {
-            if (!isActive) return
-            sdkResolved = true
-            if (snapshot.exists()) {
-              const rawVal = snapshot.val()
-              const normalized = normalizeBooks(rawVal)
-              onBooksUpdate(normalized, true, null)
-            } else {
-              onBooksUpdate([], true, null)
-            }
-          },
-          (error) => {
-            console.warn('[Firebase] RTDB onValue error, falling back to REST:', error)
-            if (!isActive) return
-            fetchBooksRest(onBooksUpdate, error?.message)
-          }
-        )
-      } catch (e) {
-        console.warn('[Firebase] Listener initialization failed, falling back to REST:', e)
-        if (isActive) {
-          fetchBooksRest(onBooksUpdate, e?.message)
-        }
-      }
-    }
-
-    return () => {
-      isActive = false
-      if (typeof unsubscribeSdk === 'function') {
-        try {
-          unsubscribeSdk()
-        } catch {
-          // safe cleanup
-        }
-      }
-    }
-  }
-
-  /**
-   * REST fetch fallback for Firebase Realtime Database
-   */
-  async function fetchBooksRest(onBooksUpdate, sdkError) {
-    try {
-      const res = await fetch(`${FIREBASE_DB_URL}/books.json`)
-      if (!res.ok) {
-        throw new Error(`Firebase HTTP error ${res.status}`)
-      }
-      const data = await res.json()
-      const normalized = normalizeBooks(data)
-      onBooksUpdate(normalized, true, null)
-    } catch (err) {
-      console.error('[Firebase REST] Could not fetch books:', err)
-      const message =
-        err?.message || sdkError || 'Unable to connect to Firebase Realtime Database.'
-      onBooksUpdate([], false, message)
-    }
-  }
-
-  /**
-   * Fetch all books once
-   */
-  export async function fetchBooksOnce() {
-    if (db) {
-      try {
-        const booksRef = ref(db, 'books')
-        const snapshot = await get(booksRef)
-        if (snapshot.exists()) {
-          return normalizeBooks(snapshot.val())
-        }
-        return []
-      } catch (e) {
-        console.warn('[Firebase SDK] get failed, falling back to REST:', e)
-      }
-    }
-
-    try {
-      const res = await fetch(`${FIREBASE_DB_URL}/books.json`)
-      const data = await res.json()
-      return normalizeBooks(data)
-    } catch (err) {
-      console.error('[Firebase REST] fetchBooksOnce error:', err)
-      return []
-    }
-  }
-
-  /**
-   * Admin: Add or update a book in Firebase Realtime Database.
-   * Requires verified admin authorization token.
-   */
-  export async function saveBookToFirebase(bookData, authToken) {
-    const { token, isFirebaseToken } = await resolveAdminToken(authToken)
-
-    if (!bookData || !bookData.id) {
-      throw new Error('Book must possess a valid identifier.')
-    }
-
-    const imageUrl = String(bookData.imageUrl || bookData.coverImage || '').trim()
-    const description = String(bookData.description || bookData.shortDescription || '').trim()
-    const published =
-      typeof bookData.published === 'boolean'
-        ? bookData.published
-        : bookData.status === 'published'
-
-    const nowIso = new Date().toISOString()
-
-    const payload = {
-      ...bookData,
-      title: String(bookData.title || '').trim(),
-      description,
-      shortDescription: description,
-      price: typeof bookData.price === 'number' ? bookData.price : parseFloat(bookData.price),
-      imageUrl,
-      coverImage: imageUrl,
-      published,
-      status: published ? 'published' : 'draft',
-      publishedAt: published ? (bookData.publishedAt || nowIso) : (bookData.publishedAt || null),
-      createdAt: bookData.createdAt || nowIso,
-      updatedAt: nowIso
-    }
-
-    if (published) {
-      const validation = validateBookForPublishing(payload)
-      if (!validation.isValid) {
-        throw new Error(validation.errors.join(' '))
-      }
-    }
-
-    // If authenticated via Firebase Auth SDK, write via RTDB SDK
-    if (db && auth?.currentUser) {
-      try {
-        const bookRef = ref(db, `books/${payload.id}`)
-        await set(bookRef, payload)
-        return { success: true, id: payload.id, method: 'Firebase Realtime SDK' }
-      } catch (err) {
-        console.warn('[Firebase SDK] saveBook failed, attempting REST:', err)
-      }
-    }
-
-    const authQuery = isFirebaseToken && token ? `?auth=${encodeURIComponent(token)}` : ''
-    const res = await fetch(`${FIREBASE_DB_URL}/books/${payload.id}.json${authQuery}`, {
-      method: 'PUT',
+    const res = await fetch(ADMIN_AUTH_ENDPOINT, {
+      method: 'POST',
+      credentials: 'same-origin',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
+    body: JSON.stringify({ email: trimmedEmail, password })
     })
 
-    if (!res.ok) {
-      const errorText = await res.text()
-      throw new Error(`Firebase write failed (${res.status}): ${errorText}`)
-    }
-
-    const data = await res.json()
-    return { success: true, id: payload.id, data, method: 'Firebase REST' }
-  }
-
-  /**
-   * Admin: Delete a book from Firebase Realtime Database.
-   * Requires verified admin authorization token.
-   */
-  export async function deleteBookFromFirebase(bookId, authToken) {
-    const { token, isFirebaseToken } = await resolveAdminToken(authToken)
-
-    if (!bookId) {
-      throw new Error('Book ID is required for deletion.')
-    }
-
-    if (db && auth?.currentUser) {
-      try {
-        const bookRef = ref(db, `books/${bookId}`)
-        await remove(bookRef)
-        return { success: true, id: bookId, method: 'Firebase Realtime SDK' }
-      } catch (err) {
-        console.warn('[Firebase SDK] deleteBook failed, attempting REST:', err)
-      }
-    }
-
-    const authQuery = isFirebaseToken && token ? `?auth=${encodeURIComponent(token)}` : ''
-    const res = await fetch(`${FIREBASE_DB_URL}/books/${bookId}.json${authQuery}`, {
-      method: 'DELETE'
-    })
-
-    if (!res.ok) {
-      const errorText = await res.text()
-      throw new Error(`Firebase delete failed (${res.status}): ${errorText}`)
-    }
-
-    return { success: true, id: bookId, method: 'Firebase REST' }
-  }
-
-  /**
-   * Admin: Quick toggle publication status (published <-> draft)
-   */
-  export async function toggleBookStatusInFirebase(book, nextPublished, authToken) {
-    const targetPublished =
-      typeof nextPublished === 'boolean' ? nextPublished : !book.published
-
-    if (targetPublished) {
-      const validation = validateBookForPublishing({ ...book, published: true })
-      if (!validation.isValid) {
-        throw new Error(`Cannot publish: ${validation.errors.join(' ')}`)
-      }
-    }
-
-    return saveBookToFirebase(
-      {
-        ...book,
-        published: targetPublished,
-        status: targetPublished ? 'published' : 'draft'
-      },
-      authToken
-    )
-  }
-
-  /**
-   * Push an order directly to Firebase Realtime Database (/orders)
-   */
-  export async function submitOrderToFirebase(orderData) {
-    const payload = {
-      ...orderData,
-      createdAt: new Date().toISOString(),
-      status: 'submitted',
-      source: 'Darul Bushra Web App',
-      database: 'bahara-accounts-default-rtdb'
-    }
-
-    if (db) {
-      try {
-        const ordersRef = ref(db, 'orders')
-        const newOrder = await push(ordersRef, payload)
-        return { success: true, orderId: newOrder.key, method: 'Firebase Realtime SDK' }
-      } catch (err) {
-        console.warn('[Firebase SDK] Order push failed, attempting REST:', err)
-      }
-    }
-
-    try {
-      const res = await fetch(`${FIREBASE_DB_URL}/orders.json`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      })
-      const data = await res.json()
-      return {
-        success: true,
-        orderId: data?.name || `ORD-${Date.now().toString(36).toUpperCase()}`,
-        method: 'Firebase REST'
-      }
-    } catch (err) {
-      console.error('[Firebase] Order submission error:', err)
-      return {
-        success: true,
-        orderId: `ORD-${Date.now().toString(36).toUpperCase()}`,
-        method: 'Offline Buffer',
-        error: err.message
-      }
-    }
-  }
-
-  /**
-   * Pings Firebase to verify connection health
-   */
-  export async function checkFirebaseConnection() {
-    try {
-      const res = await fetch(`${FIREBASE_DB_URL}/.json?shallow=true`)
-      return {
-        connected: res.ok,
-        url: FIREBASE_DB_URL,
-        statusCode: res.status
-      }
-    } catch (err) {
-      return {
-        connected: false,
-        url: FIREBASE_DB_URL,
-        error: err.message
-      }
-    }
-  }
-
-  /* ==========================================================================
-     GALLERY COLLECTION (Firebase RTDB `gallery` node)
-     ========================================================================== */
-
-  /**
-   * Normalizes raw gallery data from Firebase RTDB into sorted items.
-   */
-  export function normalizeGalleryItems(data) {
-    if (!data) return []
-
-    let rawList = []
-    if (Array.isArray(data)) {
-      rawList = data
-        .map((item, index) => {
-          if (!item || typeof item !== 'object') return null
-          return { ...item, id: item.id || `gallery-${index}` }
-        })
-        .filter(Boolean)
-    } else if (typeof data === 'object') {
-      rawList = Object.keys(data)
-        .map((key) => {
-          const item = data[key]
-          if (!item || typeof item !== 'object') return null
-          return { ...item, id: item.id || key }
-        })
-        .filter(Boolean)
-    }
-
-    return rawList
-      .map((item, index) => {
-        if (item.deleted === true) return null
-        const id = String(item.id || '').trim()
-        const imageUrl = String(item.imageUrl || item.url || '').trim()
-        if (!id || !isValidImageUrl(imageUrl)) return null
-
-        const isPublished = resolveBookPublished(item)
-        const parsedOrder =
-          typeof item.displayOrder === 'number'
-            ? item.displayOrder
-            : parseInt(item.displayOrder, 10)
-
-        return {
-          ...item,
-          id,
-          imageUrl,
-          caption: String(item.caption || '').trim(),
-          published: isPublished,
-          status: isPublished ? 'published' : 'draft',
-          deleted: false,
-          displayOrder: Number.isFinite(parsedOrder) ? parsedOrder : index + 1,
-          publishedAt: item.publishedAt || null,
-          createdAt: item.createdAt || null,
-          updatedAt: item.updatedAt || null
-        }
-      })
-      .filter(Boolean)
-      .sort((a, b) => {
-        if (a.displayOrder !== b.displayOrder) {
-          return a.displayOrder - b.displayOrder
-        }
-        return getBookTimestamp(a) - getBookTimestamp(b)
-      })
-  }
-
-  /**
-   * Returns strictly published gallery items eligible for the public homepage Gallery.
-   */
-  export function getPublishedGalleryItems(itemsList) {
-    if (!Array.isArray(itemsList)) return []
-    return itemsList.filter(
-      (item) =>
-        item &&
-        !item.deleted &&
-        (item.published === true || item.status === 'published') &&
-        isValidImageUrl(item.imageUrl)
-    )
-  }
-
-  async function fetchGalleryRest(onGalleryUpdate, sdkError) {
-    try {
-      const res = await fetch(`${FIREBASE_DB_URL}/gallery.json`)
-      if (!res.ok) {
-        throw new Error(`Firebase HTTP error ${res.status}`)
-      }
-      const data = await res.json()
-      onGalleryUpdate(normalizeGalleryItems(data), true, null)
-    } catch (err) {
-      console.error('[Firebase REST] Could not fetch gallery:', err)
-      const message =
-        err?.message || sdkError || 'Unable to connect to Firebase Realtime Database.'
-      onGalleryUpdate([], false, message)
-    }
-  }
-
-  /**
-   * Subscribes to live changes in Firebase RTDB `/gallery` with REST fallback.
-   */
-  export function subscribeToGallery(onGalleryUpdate) {
-    let unsubscribeSdk = null
-    let isActive = true
-    let sdkResolved = false
-
-    fetchGalleryRest((items, connected, errorMsg) => {
-      if (!isActive || sdkResolved) return
-      onGalleryUpdate(items, connected, errorMsg)
-    })
-
-    if (db) {
-      try {
-        const galleryRef = ref(db, 'gallery')
-        unsubscribeSdk = onValue(
-          galleryRef,
-          (snapshot) => {
-            if (!isActive) return
-            sdkResolved = true
-            if (snapshot.exists()) {
-              onGalleryUpdate(normalizeGalleryItems(snapshot.val()), true, null)
-            } else {
-              onGalleryUpdate([], true, null)
-            }
-          },
-          (error) => {
-            console.warn('[Firebase] Gallery onValue error, falling back to REST:', error)
-            if (!isActive) return
-            fetchGalleryRest(onGalleryUpdate, error?.message)
-          }
-        )
-      } catch (e) {
-        console.warn('[Firebase] Gallery listener initialization failed, falling back to REST:', e)
-        if (isActive) {
-          fetchGalleryRest(onGalleryUpdate, e?.message)
-        }
-      }
-    }
-
-    return () => {
-      isActive = false
-      if (typeof unsubscribeSdk === 'function') {
+    const contentType = res.headers.get('content-type') || ''
+    let payload = {}
+      if (contentType.includes('application/json')) {
         try {
-          unsubscribeSdk()
+          payload = await res.json()
         } catch {
-          // safe cleanup
+          payload = {}
+        }
+      } else if (!res.ok) {
+        throw new Error(
+          'Authentication endpoint is unavailable. Configure Firebase Authentication (VITE_FIREBASE_API_KEY) for production static hosting.'
+        )
+      }
+
+      if (!res.ok) {
+        throw new Error(payload?.error || payload?.message || 'Incorrect admin credentials.')
+      }
+
+      if (payload.firebaseCustomToken) {
+        if (!auth) {
+          throw new Error(
+            'Firebase Authentication is not configured in client config (missing VITE_FIREBASE_API_KEY).'
+          )
+        }
+        const cred = await signInWithCustomToken(auth, payload.firebaseCustomToken)
+        const idToken = await cred.user.getIdToken()
+        return { token: idToken, uid: cred.user.uid, email: cred.user.email || trimmedEmail, mode: 'firebase-auth' }
+      }
+
+      if (payload.token) {
+        return { token: payload.token, email: payload.email || trimmedEmail, mode: 'server-token' }
+      }
+
+      throw new Error('Authentication server did not return an authorization token.')
+    }
+
+    export async function verifyAdminPassword(password, email = '') {
+      return loginAdmin({ email, password })
+    }
+
+    /**
+     * Restores and subscribes to an active, verified Admin session.
+     * Uses Firebase Auth (`onAuthStateChanged`) when configured, or checks the server
+     * HttpOnly session cookie endpoint (`/api/admin-session`) when using local Vite auth.
+     */
+    export function subscribeToAdminAuth(callback) {
+        if (auth) {
+          return onAuthStateChanged(auth, async (user) => {
+            if (!user) {
+              callback(null, null)
+              return
+            }
+            try {
+              const authz = await verifyFirebaseAdminAuthorization(user)
+              if (!authz.isAdmin) {
+                await signOut(auth)
+                callback(null, 'Access denied: This account is not authorized as an administrator.')
+                return
+              }
+              callback(
+                {
+                  uid: authz.uid,
+                  email: authz.email,
+                  token: authz.token,
+                  mode: 'firebase-auth'
+                },
+                null
+              )
+            } catch {
+              callback(null, null)
+            }
+          })
+        }
+
+        let isActive = true
+        if (ADMIN_AUTH_ENDPOINT === '/api/admin-login') {
+          fetch('/api/admin-session', { method: 'GET', credentials: 'same-origin' })
+            .then(async (res) => {
+              if (!isActive) return
+              if (!res.ok) {
+                callback(null, null)
+                return
+              }
+              const data = await res.json().catch(() => null)
+              if (data?.authenticated && data?.token) {
+                callback(
+                  {
+                    uid: 'server-admin',
+                    email: data.email || '',
+                    token: data.token,
+                    mode: 'server-token'
+                  },
+                  null
+                )
+              } else {
+                callback(null, null)
+              }
+            })
+            .catch(() => {
+              if (isActive) callback(null, null)
+            })
+        } else {
+          callback(null, null)
+        }
+
+        return () => {
+          isActive = false
         }
       }
-    }
-  }
 
-  /**
-   * Admin: Save or update a gallery photograph record in Firebase RTDB (`/gallery/${id}`).
-   * Rejects invalid URLs or base64 data URIs and requires verified admin authorization.
-   */
-  export async function saveGalleryItemToFirebase(itemData, authToken) {
-    const { token, isFirebaseToken } = await resolveAdminToken(authToken)
-
-    if (!itemData || !itemData.id) {
-      throw new Error('Gallery item must have a valid identifier.')
-    }
-
-    const imageUrl = String(itemData.imageUrl || '').trim()
-    if (!isValidImageUrl(imageUrl)) {
-      throw new Error('Please upload an image file or provide a valid image URL (https://...).')
-    }
-
-    const published =
-      typeof itemData.published === 'boolean'
-        ? itemData.published
-        : itemData.status === 'published'
-    const parsedOrder =
-      typeof itemData.displayOrder === 'number'
-        ? itemData.displayOrder
-        : parseInt(itemData.displayOrder, 10)
-    const nowIso = new Date().toISOString()
-
-    const payload = {
-      id: String(itemData.id).trim(),
-      imageUrl,
-      caption: String(itemData.caption || '').trim().slice(0, 160),
-      displayOrder: Number.isFinite(parsedOrder) && parsedOrder > 0 ? parsedOrder : 1,
-      published,
-      status: published ? 'published' : 'draft',
-      deleted: false,
-      publishedAt: published ? (itemData.publishedAt || nowIso) : (itemData.publishedAt || null),
-      createdAt: itemData.createdAt || nowIso,
-      updatedAt: nowIso
-    }
-
-    if (db && auth?.currentUser) {
-      try {
-        const itemRef = ref(db, `gallery/${payload.id}`)
-        await set(itemRef, payload)
-        return { success: true, id: payload.id, method: 'Firebase Realtime SDK' }
-      } catch (err) {
-        console.warn('[Firebase SDK] saveGalleryItem failed, attempting REST:', err)
+      /**
+       * Signs out cleanly from Firebase Auth and clears any server HttpOnly session cookie.
+       */
+      export async function signOutAdmin() {
+        if (auth && auth.currentUser) {
+          await signOut(auth)
+        }
+        if (ADMIN_AUTH_ENDPOINT === '/api/admin-login') {
+          await fetch('/api/admin-logout', {
+            method: 'POST',
+            credentials: 'same-origin'
+          }).catch(() => { })
+        }
       }
-    }
 
-    const authQuery = isFirebaseToken && token ? `?auth=${encodeURIComponent(token)}` : ''
-    const res = await fetch(`${FIREBASE_DB_URL}/gallery/${payload.id}.json${authQuery}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    })
+      /**
+       * Resolves the active authorization token for protected admin mutations.
+       */
+      async function resolveAdminToken(providedToken) {
+          if (auth) {
+            if (!auth.currentUser) {
+              throw new Error('Unauthorized: Please sign in as an administrator first.')
+            }
+            const authz = await verifyFirebaseAdminAuthorization(auth.currentUser)
+            if (!authz.isAdmin || !authz.token) {
+              throw new Error('Unauthorized: This account does not have administrator privileges.')
+            }
+            return { token: authz.token, isFirebaseToken: true }
+          }
 
-    if (!res.ok) {
-      const errorText = await res.text()
-      throw new Error(`Firebase write failed (${res.status}): ${errorText}`)
-    }
+          if (typeof providedToken === 'string' && providedToken.trim()) {
+            return { token: providedToken.trim(), isFirebaseToken: false }
+          }
+          throw new Error('Unauthorized: Please sign in as an administrator first.')
+        }
 
-    const data = await res.json()
-    return { success: true, id: payload.id, data, method: 'Firebase REST' }
-  }
+        /**
+         * Uploads a validated image file to Firebase Storage when configured, or compresses
+         * it into a compact WebP/JPEG data URI for direct Firebase RTDB storage.
+         */
+        async function uploadImageToStoragePath(file, folderPrefix, authToken, compressionOptions) {
+          await resolveAdminToken(authToken)
 
-  /**
-   * Admin: Delete a gallery photograph from Firebase RTDB (`/gallery/${id}`).
-   */
-  export async function deleteGalleryItemFromFirebase(itemId, authToken) {
-    const { token, isFirebaseToken } = await resolveAdminToken(authToken)
+          const validation = validateImageFile(file)
+          if (!validation.isValid) {
+            throw new Error(validation.error)
+          }
 
-    if (!itemId) {
-      throw new Error('Gallery item ID is required for deletion.')
-    }
+          if (storage) {
+            const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_')
+            const uniqueSuffix = Math.random().toString(36).slice(2, 7)
+            const fileRef = storageRef(storage, `${folderPrefix}/${Date.now()}-${uniqueSuffix}-${safeName}`)
+            const snapshot = await uploadBytes(fileRef, file, { contentType: file.type })
+            return getDownloadURL(snapshot.ref)
+          }
 
-    if (db && auth?.currentUser) {
-      try {
-        const itemRef = ref(db, `gallery/${itemId}`)
-        await remove(itemRef)
-        return { success: true, id: itemId, method: 'Firebase Realtime SDK' }
-      } catch (err) {
-        console.warn('[Firebase SDK] deleteGalleryItem failed, attempting REST:', err)
-      }
-    }
+          return compressImageFileToDataUrl(file, compressionOptions)
+        }
 
-    const authQuery = isFirebaseToken && token ? `?auth=${encodeURIComponent(token)}` : ''
-    const res = await fetch(`${FIREBASE_DB_URL}/gallery/${itemId}.json${authQuery}`, {
-      method: 'DELETE'
-    })
+        /**
+         * Uploads or optimizes a book cover image.
+         */
+        export async function uploadBookImageToStorage(file, authToken) {
+          return uploadImageToStoragePath(file, 'books/covers', authToken, {
+            maxWidth: 640,
+            maxHeight: 920,
+            targetBytes: 120 * 1024
+          })
+        }
 
-    if (!res.ok) {
-      const errorText = await res.text()
-      throw new Error(`Firebase delete failed (${res.status}): ${errorText}`)
-    }
+        /**
+         * Uploads or optimizes a gallery photograph.
+         */
+        export async function uploadGalleryImageToStorage(file, authToken) {
+          return uploadImageToStoragePath(file, 'gallery/photos', authToken, {
+            maxWidth: 1080,
+            maxHeight: 810,
+            targetBytes: 180 * 1024
+          })
+        }
 
-    return { success: true, id: itemId, method: 'Firebase REST' }
-  }
+        /**
+         * Listen for real-time changes to the books collection in Firebase RTDB.
+         * STRICTLY uses Firebase-only data — NO sample/dummy/mock books fallback.
+         */
+        export function subscribeToBooks(onBooksUpdate) {
+          let unsubscribeSdk = null
+          let isActive = true
+          let sdkResolved = false
 
-  /**
-   * Admin: Toggle publication status for a gallery photograph.
-   */
-  export async function toggleGalleryStatusInFirebase(item, nextPublished, authToken) {
-    const targetPublished =
-      typeof nextPublished === 'boolean' ? nextPublished : !item.published
+          // Fetch initial snapshot over HTTPS REST so slow/blocked WebSockets never stall loading
+          fetchBooksRest((books, connected, errorMsg) => {
+            if (!isActive || sdkResolved) return
+            onBooksUpdate(books, connected, errorMsg)
+          })
 
-    return saveGalleryItemToFirebase(
-      {
-        ...item,
-        published: targetPublished,
-        status: targetPublished ? 'published' : 'draft'
-      },
-      authToken
-    )
-  }
+          if (db) {
+            try {
+              const booksRef = ref(db, 'books')
+              unsubscribeSdk = onValue(
+                booksRef,
+                (snapshot) => {
+                  if (!isActive) return
+                  sdkResolved = true
+                  if (snapshot.exists()) {
+                    const rawVal = snapshot.val()
+                    const normalized = normalizeBooks(rawVal)
+                    onBooksUpdate(normalized, true, null)
+                  } else {
+                    onBooksUpdate([], true, null)
+                  }
+                },
+                (error) => {
+                  console.warn('[Firebase] RTDB onValue error, falling back to REST:', error)
+                  if (!isActive) return
+                  fetchBooksRest(onBooksUpdate, error?.message)
+                }
+              )
+            } catch (e) {
+              console.warn('[Firebase] Listener initialization failed, falling back to REST:', e)
+              if (isActive) {
+                fetchBooksRest(onBooksUpdate, e?.message)
+              }
+            }
+          }
+
+          return () => {
+            isActive = false
+            if (typeof unsubscribeSdk === 'function') {
+              try {
+                unsubscribeSdk()
+              } catch {
+                // safe cleanup
+              }
+            }
+          }
+        }
+
+        /**
+         * REST fetch fallback for Firebase Realtime Database
+         */
+        async function fetchBooksRest(onBooksUpdate, sdkError) {
+          try {
+            const res = await fetch(`${FIREBASE_DB_URL}/books.json`)
+            if (!res.ok) {
+              throw new Error(`Firebase HTTP error ${res.status}`)
+            }
+            const data = await res.json()
+            const normalized = normalizeBooks(data)
+            onBooksUpdate(normalized, true, null)
+          } catch (err) {
+            console.error('[Firebase REST] Could not fetch books:', err)
+            const message =
+              err?.message || sdkError || 'Unable to connect to Firebase Realtime Database.'
+            onBooksUpdate([], false, message)
+          }
+        }
+
+        /**
+         * Fetch all books once
+         */
+        export async function fetchBooksOnce() {
+          if (db) {
+            try {
+              const booksRef = ref(db, 'books')
+              const snapshot = await get(booksRef)
+              if (snapshot.exists()) {
+                return normalizeBooks(snapshot.val())
+              }
+              return []
+            } catch (e) {
+              console.warn('[Firebase SDK] get failed, falling back to REST:', e)
+            }
+          }
+
+          try {
+            const res = await fetch(`${FIREBASE_DB_URL}/books.json`)
+            const data = await res.json()
+            return normalizeBooks(data)
+          } catch (err) {
+            console.error('[Firebase REST] fetchBooksOnce error:', err)
+            return []
+          }
+        }
+
+        /**
+         * Admin: Add or update a book in Firebase Realtime Database.
+         * Requires verified admin authorization token.
+         */
+        export async function saveBookToFirebase(bookData, authToken) {
+          const { token, isFirebaseToken } = await resolveAdminToken(authToken)
+
+          if (!bookData || !bookData.id) {
+            throw new Error('Book must possess a valid identifier.')
+          }
+
+          const imageUrl = String(bookData.imageUrl || bookData.coverImage || '').trim()
+          const description = String(bookData.description || bookData.shortDescription || '').trim()
+          const published =
+            typeof bookData.published === 'boolean'
+              ? bookData.published
+              : bookData.status === 'published'
+
+          const nowIso = new Date().toISOString()
+
+          const payload = {
+            ...bookData,
+            title: String(bookData.title || '').trim(),
+            description,
+            shortDescription: description,
+            price: typeof bookData.price === 'number' ? bookData.price : parseFloat(bookData.price),
+            imageUrl,
+            coverImage: imageUrl,
+            published,
+            status: published ? 'published' : 'draft',
+            publishedAt: published ? (bookData.publishedAt || nowIso) : (bookData.publishedAt || null),
+            createdAt: bookData.createdAt || nowIso,
+            updatedAt: nowIso
+          }
+
+          if (published) {
+            const validation = validateBookForPublishing(payload)
+            if (!validation.isValid) {
+              throw new Error(validation.errors.join(' '))
+            }
+          }
+
+          // If authenticated via Firebase Auth SDK, write via RTDB SDK
+          if (db && auth?.currentUser) {
+            try {
+              const bookRef = ref(db, `books/${payload.id}`)
+              await set(bookRef, payload)
+              return { success: true, id: payload.id, method: 'Firebase Realtime SDK' }
+            } catch (err) {
+              console.warn('[Firebase SDK] saveBook failed, attempting REST:', err)
+            }
+          }
+
+          const authQuery = isFirebaseToken && token ? `?auth=${encodeURIComponent(token)}` : ''
+          const res = await fetch(`${FIREBASE_DB_URL}/books/${payload.id}.json${authQuery}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          })
+
+          if (!res.ok) {
+            const errorText = await res.text()
+            throw new Error(`Firebase write failed (${res.status}): ${errorText}`)
+          }
+
+          const data = await res.json()
+          return { success: true, id: payload.id, data, method: 'Firebase REST' }
+        }
+
+        /**
+         * Admin: Delete a book from Firebase Realtime Database.
+         * Requires verified admin authorization token.
+         */
+        export async function deleteBookFromFirebase(bookId, authToken) {
+          const { token, isFirebaseToken } = await resolveAdminToken(authToken)
+
+          if (!bookId) {
+            throw new Error('Book ID is required for deletion.')
+          }
+
+          if (db && auth?.currentUser) {
+            try {
+              const bookRef = ref(db, `books/${bookId}`)
+              await remove(bookRef)
+              return { success: true, id: bookId, method: 'Firebase Realtime SDK' }
+            } catch (err) {
+              console.warn('[Firebase SDK] deleteBook failed, attempting REST:', err)
+            }
+          }
+
+          const authQuery = isFirebaseToken && token ? `?auth=${encodeURIComponent(token)}` : ''
+          const res = await fetch(`${FIREBASE_DB_URL}/books/${bookId}.json${authQuery}`, {
+            method: 'DELETE'
+          })
+
+          if (!res.ok) {
+            const errorText = await res.text()
+            throw new Error(`Firebase delete failed (${res.status}): ${errorText}`)
+          }
+
+          return { success: true, id: bookId, method: 'Firebase REST' }
+        }
+
+        /**
+         * Admin: Quick toggle publication status (published <-> draft)
+         */
+        export async function toggleBookStatusInFirebase(book, nextPublished, authToken) {
+          const targetPublished =
+            typeof nextPublished === 'boolean' ? nextPublished : !book.published
+
+          if (targetPublished) {
+            const validation = validateBookForPublishing({ ...book, published: true })
+            if (!validation.isValid) {
+              throw new Error(`Cannot publish: ${validation.errors.join(' ')}`)
+            }
+          }
+
+          return saveBookToFirebase(
+            {
+              ...book,
+              published: targetPublished,
+              status: targetPublished ? 'published' : 'draft'
+            },
+            authToken
+          )
+        }
+
+        /**
+         * Push an order directly to Firebase Realtime Database (/orders)
+         */
+        export async function submitOrderToFirebase(orderData) {
+          const payload = {
+            ...orderData,
+            createdAt: new Date().toISOString(),
+            status: 'submitted',
+            source: 'Darul Bushra Web App',
+            database: 'bahara-accounts-default-rtdb'
+          }
+
+          if (db) {
+            try {
+              const ordersRef = ref(db, 'orders')
+              const newOrder = await push(ordersRef, payload)
+              return { success: true, orderId: newOrder.key, method: 'Firebase Realtime SDK' }
+            } catch (err) {
+              console.warn('[Firebase SDK] Order push failed, attempting REST:', err)
+            }
+          }
+
+          try {
+            const res = await fetch(`${FIREBASE_DB_URL}/orders.json`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            })
+            const data = await res.json()
+            return {
+              success: true,
+              orderId: data?.name || `ORD-${Date.now().toString(36).toUpperCase()}`,
+              method: 'Firebase REST'
+            }
+          } catch (err) {
+            console.error('[Firebase] Order submission error:', err)
+            return {
+              success: true,
+              orderId: `ORD-${Date.now().toString(36).toUpperCase()}`,
+              method: 'Offline Buffer',
+              error: err.message
+            }
+          }
+        }
+
+        /**
+         * Pings Firebase to verify connection health
+         */
+        export async function checkFirebaseConnection() {
+          try {
+            const res = await fetch(`${FIREBASE_DB_URL}/.json?shallow=true`)
+            return {
+              connected: res.ok,
+              url: FIREBASE_DB_URL,
+              statusCode: res.status
+            }
+          } catch (err) {
+            return {
+              connected: false,
+              url: FIREBASE_DB_URL,
+              error: err.message
+            }
+          }
+        }
+
+        /* ==========================================================================
+           GALLERY COLLECTION (Firebase RTDB `gallery` node)
+           ========================================================================== */
+
+        /**
+         * Normalizes raw gallery data from Firebase RTDB into sorted items.
+         */
+        export function normalizeGalleryItems(data) {
+          if (!data) return []
+
+          let rawList = []
+          if (Array.isArray(data)) {
+            rawList = data
+              .map((item, index) => {
+                if (!item || typeof item !== 'object') return null
+                return { ...item, id: item.id || `gallery-${index}` }
+              })
+              .filter(Boolean)
+          } else if (typeof data === 'object') {
+            rawList = Object.keys(data)
+              .map((key) => {
+                const item = data[key]
+                if (!item || typeof item !== 'object') return null
+                return { ...item, id: item.id || key }
+              })
+              .filter(Boolean)
+          }
+
+          return rawList
+            .map((item, index) => {
+              if (item.deleted === true) return null
+              const id = String(item.id || '').trim()
+              const imageUrl = String(item.imageUrl || item.url || '').trim()
+              if (!id || !isValidImageUrl(imageUrl)) return null
+
+              const isPublished = resolveBookPublished(item)
+              const parsedOrder =
+                typeof item.displayOrder === 'number'
+                  ? item.displayOrder
+                  : parseInt(item.displayOrder, 10)
+
+              return {
+                ...item,
+                id,
+                imageUrl,
+                caption: String(item.caption || '').trim(),
+                published: isPublished,
+                status: isPublished ? 'published' : 'draft',
+                deleted: false,
+                displayOrder: Number.isFinite(parsedOrder) ? parsedOrder : index + 1,
+                publishedAt: item.publishedAt || null,
+                createdAt: item.createdAt || null,
+                updatedAt: item.updatedAt || null
+              }
+            })
+            .filter(Boolean)
+            .sort((a, b) => {
+              if (a.displayOrder !== b.displayOrder) {
+                return a.displayOrder - b.displayOrder
+              }
+              return getBookTimestamp(a) - getBookTimestamp(b)
+            })
+        }
+
+        /**
+         * Returns strictly published gallery items eligible for the public homepage Gallery.
+         */
+        export function getPublishedGalleryItems(itemsList) {
+          if (!Array.isArray(itemsList)) return []
+          return itemsList.filter(
+            (item) =>
+              item &&
+              !item.deleted &&
+              (item.published === true || item.status === 'published') &&
+              isValidImageUrl(item.imageUrl)
+          )
+        }
+
+        async function fetchGalleryRest(onGalleryUpdate, sdkError) {
+          try {
+            const res = await fetch(`${FIREBASE_DB_URL}/gallery.json`)
+            if (!res.ok) {
+              throw new Error(`Firebase HTTP error ${res.status}`)
+            }
+            const data = await res.json()
+            onGalleryUpdate(normalizeGalleryItems(data), true, null)
+          } catch (err) {
+            console.error('[Firebase REST] Could not fetch gallery:', err)
+            const message =
+              err?.message || sdkError || 'Unable to connect to Firebase Realtime Database.'
+            onGalleryUpdate([], false, message)
+          }
+        }
+
+        /**
+         * Subscribes to live changes in Firebase RTDB `/gallery` with REST fallback.
+         */
+        export function subscribeToGallery(onGalleryUpdate) {
+          let unsubscribeSdk = null
+          let isActive = true
+          let sdkResolved = false
+
+          fetchGalleryRest((items, connected, errorMsg) => {
+            if (!isActive || sdkResolved) return
+            onGalleryUpdate(items, connected, errorMsg)
+          })
+
+          if (db) {
+            try {
+              const galleryRef = ref(db, 'gallery')
+              unsubscribeSdk = onValue(
+                galleryRef,
+                (snapshot) => {
+                  if (!isActive) return
+                  sdkResolved = true
+                  if (snapshot.exists()) {
+                    onGalleryUpdate(normalizeGalleryItems(snapshot.val()), true, null)
+                  } else {
+                    onGalleryUpdate([], true, null)
+                  }
+                },
+                (error) => {
+                  console.warn('[Firebase] Gallery onValue error, falling back to REST:', error)
+                  if (!isActive) return
+                  fetchGalleryRest(onGalleryUpdate, error?.message)
+                }
+              )
+            } catch (e) {
+              console.warn('[Firebase] Gallery listener initialization failed, falling back to REST:', e)
+              if (isActive) {
+                fetchGalleryRest(onGalleryUpdate, e?.message)
+              }
+            }
+          }
+
+          return () => {
+            isActive = false
+            if (typeof unsubscribeSdk === 'function') {
+              try {
+                unsubscribeSdk()
+              } catch {
+                // safe cleanup
+              }
+            }
+          }
+        }
+
+        /**
+         * Admin: Save or update a gallery photograph record in Firebase RTDB (`/gallery/${id}`).
+         * Rejects invalid URLs or base64 data URIs and requires verified admin authorization.
+         */
+        export async function saveGalleryItemToFirebase(itemData, authToken) {
+          const { token, isFirebaseToken } = await resolveAdminToken(authToken)
+
+          if (!itemData || !itemData.id) {
+            throw new Error('Gallery item must have a valid identifier.')
+          }
+
+          const imageUrl = String(itemData.imageUrl || '').trim()
+          if (!isValidImageUrl(imageUrl)) {
+            throw new Error('Please upload an image file or provide a valid image URL (https://...).')
+          }
+
+          const published =
+            typeof itemData.published === 'boolean'
+              ? itemData.published
+              : itemData.status === 'published'
+          const parsedOrder =
+            typeof itemData.displayOrder === 'number'
+              ? itemData.displayOrder
+              : parseInt(itemData.displayOrder, 10)
+          const nowIso = new Date().toISOString()
+
+          const payload = {
+            id: String(itemData.id).trim(),
+            imageUrl,
+            caption: String(itemData.caption || '').trim().slice(0, 160),
+            displayOrder: Number.isFinite(parsedOrder) && parsedOrder > 0 ? parsedOrder : 1,
+            published,
+            status: published ? 'published' : 'draft',
+            deleted: false,
+            publishedAt: published ? (itemData.publishedAt || nowIso) : (itemData.publishedAt || null),
+            createdAt: itemData.createdAt || nowIso,
+            updatedAt: nowIso
+          }
+
+          if (db && auth?.currentUser) {
+            try {
+              const itemRef = ref(db, `gallery/${payload.id}`)
+              await set(itemRef, payload)
+              return { success: true, id: payload.id, method: 'Firebase Realtime SDK' }
+            } catch (err) {
+              console.warn('[Firebase SDK] saveGalleryItem failed, attempting REST:', err)
+            }
+          }
+
+          const authQuery = isFirebaseToken && token ? `?auth=${encodeURIComponent(token)}` : ''
+          const res = await fetch(`${FIREBASE_DB_URL}/gallery/${payload.id}.json${authQuery}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          })
+
+          if (!res.ok) {
+            const errorText = await res.text()
+            throw new Error(`Firebase write failed (${res.status}): ${errorText}`)
+          }
+
+          const data = await res.json()
+          return { success: true, id: payload.id, data, method: 'Firebase REST' }
+        }
+
+        /**
+         * Admin: Delete a gallery photograph from Firebase RTDB (`/gallery/${id}`).
+         */
+        export async function deleteGalleryItemFromFirebase(itemId, authToken) {
+          const { token, isFirebaseToken } = await resolveAdminToken(authToken)
+
+          if (!itemId) {
+            throw new Error('Gallery item ID is required for deletion.')
+          }
+
+          if (db && auth?.currentUser) {
+            try {
+              const itemRef = ref(db, `gallery/${itemId}`)
+              await remove(itemRef)
+              return { success: true, id: itemId, method: 'Firebase Realtime SDK' }
+            } catch (err) {
+              console.warn('[Firebase SDK] deleteGalleryItem failed, attempting REST:', err)
+            }
+          }
+
+          const authQuery = isFirebaseToken && token ? `?auth=${encodeURIComponent(token)}` : ''
+          const res = await fetch(`${FIREBASE_DB_URL}/gallery/${itemId}.json${authQuery}`, {
+            method: 'DELETE'
+          })
+
+          if (!res.ok) {
+            const errorText = await res.text()
+            throw new Error(`Firebase delete failed (${res.status}): ${errorText}`)
+          }
+
+          return { success: true, id: itemId, method: 'Firebase REST' }
+        }
+
+        /**
+         * Admin: Toggle publication status for a gallery photograph.
+         */
+        export async function toggleGalleryStatusInFirebase(item, nextPublished, authToken) {
+          const targetPublished =
+            typeof nextPublished === 'boolean' ? nextPublished : !item.published
+
+          return saveGalleryItemToFirebase(
+            {
+              ...item,
+              published: targetPublished,
+              status: targetPublished ? 'published' : 'draft'
+            },
+            authToken
+          )
+        }
