@@ -26,14 +26,14 @@ import { compressImageFileToDataUrl } from '../utils/imageCompression.js'
 const env = import.meta.env || {}
 
 export const FIREBASE_DB_URL = (
-  env.VITE_FIREBASE_DATABASE_URL || 'https://bahara-accounts-default-rtdb.firebaseio.com'
+  env.VITE_FIREBASE_DATABASE_URL || 'https://darulbushra-eb32e-default-rtdb.firebaseio.com'
 )
   .trim()
   .replace(/\/+$/, '')
 
 const firebaseConfig = {
   databaseURL: FIREBASE_DB_URL,
-  projectId: (env.VITE_FIREBASE_PROJECT_ID || 'bahara-accounts').trim(),
+  projectId: (env.VITE_FIREBASE_PROJECT_ID || 'darulbushra-eb32e').trim(),
   apiKey: (env.VITE_FIREBASE_API_KEY || '').trim() || undefined,
   authDomain: (env.VITE_FIREBASE_AUTH_DOMAIN || '').trim() || undefined,
   storageBucket: (env.VITE_FIREBASE_STORAGE_BUCKET || '').trim() || undefined,
@@ -382,24 +382,89 @@ export function getLatestPublishedBooks(booksList, limit = 3) {
   }
 
   /**
-   * Authenticates an Admin account via Firebase Authentication (Email/Password) when configured,
-   * or via the configured server-side authentication endpoint (`VITE_ADMIN_AUTH_ENDPOINT`).
+   * Authenticates an Admin account via the configured backend/Cloud Function endpoint
+   * (`VITE_ADMIN_AUTH_ENDPOINT`, supporting User ID mapping & optional Firebase Custom Tokens)
+   * or directly via Firebase Authentication when an email identifier is used.
    * Never checks hardcoded passwords or stores passwords in browser storage.
    */
-  export async function loginAdmin({ email = '', password = '' } = {}) {
-    const trimmedEmail = String(email || '').trim()
+  export async function loginAdmin({ userId = '', email = '', password = '' } = {}) {
+    const trimmedIdentifier = String(userId || email || '').trim()
+
+    if (!trimmedIdentifier) {
+      throw new Error('Please enter your Admin User ID.')
+    }
+    if (!password || !password.trim()) {
+      throw new Error('Please enter your admin password.')
+    }
+
+    if (ADMIN_AUTH_ENDPOINT) {
+      const res = await fetch(ADMIN_AUTH_ENDPOINT, {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ userId: trimmedIdentifier, password })
+      })
+
+      const contentType = res.headers.get('content-type') || ''
+      let payload = {}
+      if (contentType.includes('application/json')) {
+        try {
+          payload = await res.json()
+        } catch {
+          payload = {}
+        }
+      } else if (!res.ok) {
+        throw new Error(
+          'Authentication endpoint is unavailable. Deploy your User ID auth backend/Firebase Cloud Function (VITE_ADMIN_AUTH_ENDPOINT).'
+        )
+      }
+
+      if (!res.ok) {
+        throw new Error(payload?.error || payload?.message || 'Incorrect User ID or password.')
+      }
+
+      if (payload.firebaseCustomToken) {
+        if (!auth) {
+          throw new Error(
+            'Firebase Authentication is not configured in client config (missing VITE_FIREBASE_API_KEY).'
+          )
+        }
+        const cred = await signInWithCustomToken(auth, payload.firebaseCustomToken)
+        const authz = await verifyFirebaseAdminAuthorization(cred.user)
+        if (!authz.isAdmin) {
+          await signOut(auth)
+          throw new Error('Access denied: This account is not authorized as an administrator.')
+        }
+        return {
+          token: authz.token,
+          uid: authz.uid,
+          email: authz.email,
+          userId: trimmedIdentifier,
+          mode: 'firebase-auth'
+        }
+      }
+
+      if (payload.token) {
+        return {
+          token: payload.token,
+          userId: payload.userId || trimmedIdentifier,
+          mode: 'server-token'
+        }
+      }
+
+      throw new Error('Authentication server did not return an authorization token.')
+    }
 
     if (auth) {
-      if (!trimmedEmail) {
-        throw new Error('Please enter your admin email address.')
-      }
-      if (!password || !password.trim()) {
-        throw new Error('Please enter your admin password.')
+      if (!trimmedIdentifier.includes('@')) {
+        throw new Error(
+          'User ID login requires a server-side endpoint or Firebase Cloud Function (VITE_ADMIN_AUTH_ENDPOINT) to map the User ID to Firebase Authentication.'
+        )
       }
 
       let cred
       try {
-        cred = await signInWithEmailAndPassword(auth, trimmedEmail, password)
+        cred = await signInWithEmailAndPassword(auth, trimmedIdentifier, password)
       } catch (err) {
         throw new Error(mapFirebaseAuthError(err))
       }
@@ -414,71 +479,24 @@ export function getLatestPublishedBooks(booksList, limit = 3) {
         token: authz.token,
         uid: authz.uid,
         email: authz.email,
+        userId: trimmedIdentifier,
         mode: 'firebase-auth'
       }
     }
 
-    if (!password || !password.trim()) {
-      throw new Error('Please enter your admin password.')
-    }
+    const { missingFirebaseEnvVars } = getAdminAuthConfigStatus()
+    const missingText =
+      missingFirebaseEnvVars.length > 0
+        ? ` Missing Firebase environment variables: ${missingFirebaseEnvVars.join(', ')}.`
+        : ''
+    throw new Error(
+      `Admin authentication is not configured. Set VITE_ADMIN_AUTH_ENDPOINT for User ID login (and optionally configure Firebase Auth:${missingText || ' ready'}).`
+    )
+  }
 
-    if (!ADMIN_AUTH_ENDPOINT) {
-      const { missingFirebaseEnvVars } = getAdminAuthConfigStatus()
-      const missingText =
-        missingFirebaseEnvVars.length > 0
-          ? ` Missing Firebase environment variables: ${missingFirebaseEnvVars.join(', ')}.`
-          : ''
-      throw new Error(
-        `Admin authentication is not configured.${missingText} Add them in your hosting environment variables (e.g. Netlify) and redeploy.`
-      )
-    }
-
-    const res = await fetch(ADMIN_AUTH_ENDPOINT, {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email: trimmedEmail, password })
-    })
-
-    const contentType = res.headers.get('content-type') || ''
-    let payload = {}
-      if (contentType.includes('application/json')) {
-        try {
-          payload = await res.json()
-        } catch {
-          payload = {}
-        }
-      } else if (!res.ok) {
-        throw new Error(
-          'Authentication endpoint is unavailable. Configure Firebase Authentication (VITE_FIREBASE_API_KEY) for production static hosting.'
-        )
-      }
-
-      if (!res.ok) {
-        throw new Error(payload?.error || payload?.message || 'Incorrect admin credentials.')
-      }
-
-      if (payload.firebaseCustomToken) {
-        if (!auth) {
-          throw new Error(
-            'Firebase Authentication is not configured in client config (missing VITE_FIREBASE_API_KEY).'
-          )
-        }
-        const cred = await signInWithCustomToken(auth, payload.firebaseCustomToken)
-        const idToken = await cred.user.getIdToken()
-        return { token: idToken, uid: cred.user.uid, email: cred.user.email || trimmedEmail, mode: 'firebase-auth' }
-      }
-
-      if (payload.token) {
-        return { token: payload.token, email: payload.email || trimmedEmail, mode: 'server-token' }
-      }
-
-      throw new Error('Authentication server did not return an authorization token.')
-    }
-
-    export async function verifyAdminPassword(password, email = '') {
-      return loginAdmin({ email, password })
-    }
+  export async function verifyAdminPassword(password, userId = '') {
+    return loginAdmin({ userId, password })
+  }
 
     /**
      * Restores and subscribes to an active, verified Admin session.
@@ -528,6 +546,7 @@ export function getLatestPublishedBooks(booksList, limit = 3) {
                 callback(
                   {
                     uid: 'server-admin',
+                    userId: data.userId || '',
                     email: data.email || '',
                     token: data.token,
                     mode: 'server-token'
@@ -871,7 +890,7 @@ export function getLatestPublishedBooks(booksList, limit = 3) {
             createdAt: new Date().toISOString(),
             status: 'submitted',
             source: 'Darul Bushra Web App',
-            database: 'bahara-accounts-default-rtdb'
+            database: 'darulbushra-eb32e-default-rtdb'
           }
 
           if (db) {

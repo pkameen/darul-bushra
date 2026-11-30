@@ -53,7 +53,7 @@ function timingSafeCompare(a, b) {
     }
   }
 
-  function createAdminLoginMiddleware(configuredPassword, configuredEmail) {
+  function createAdminLoginMiddleware(configuredPassword, configuredEmail, configuredUserId) {
     const sessionSecret = crypto.randomBytes(32)
 
     return (req, res, next) => {
@@ -76,7 +76,14 @@ function timingSafeCompare(a, b) {
             return
           }
           res.statusCode = 200
-          res.end(JSON.stringify({ authenticated: true, token, email: session.email || '' }))
+          res.end(
+            JSON.stringify({
+              authenticated: true,
+              token,
+              userId: session.userId || '',
+              email: session.email || '',
+            })
+          )
           return
         }
 
@@ -128,25 +135,42 @@ function timingSafeCompare(a, b) {
             return
           }
 
-            const candidateEmail = typeof parsed.email === 'string' ? parsed.email.trim().toLowerCase() : ''
+            const rawIdentifier =
+              typeof parsed.userId === 'string'
+                ? parsed.userId.trim()
+                : typeof parsed.email === 'string'
+                  ? parsed.email.trim()
+                  : ''
+            const candidateIdentifier = rawIdentifier.toLowerCase()
             const candidatePassword = typeof parsed.password === 'string' ? parsed.password : ''
 
-            if (configuredEmail && !timingSafeCompare(candidateEmail, configuredEmail.toLowerCase())) {
+            const identifierMatches = configuredUserId
+              ? timingSafeCompare(candidateIdentifier, configuredUserId.toLowerCase())
+              : !configuredEmail ||
+                timingSafeCompare(candidateIdentifier, configuredEmail.toLowerCase())
+
+            if (!rawIdentifier || !identifierMatches) {
               res.statusCode = 401
-              res.end(JSON.stringify({ error: 'Incorrect email or password.' }))
+              res.end(JSON.stringify({ error: 'Incorrect User ID or password.' }))
               return
             }
 
             if (!candidatePassword || !timingSafeCompare(candidatePassword, configuredPassword)) {
               res.statusCode = 401
-              res.end(JSON.stringify({ error: 'Incorrect email or password.' }))
+              res.end(JSON.stringify({ error: 'Incorrect User ID or password.' }))
               return
             }
 
             const issuedAt = Date.now()
             const expiresAt = issuedAt + SESSION_TTL_MS
             const token = signSessionToken(
-              { role: 'admin', email: candidateEmail, iat: issuedAt, exp: expiresAt },
+              {
+                role: 'admin',
+                userId: rawIdentifier,
+                email: configuredEmail || '',
+                iat: issuedAt,
+                exp: expiresAt,
+              },
               sessionSecret
             )
 
@@ -155,7 +179,7 @@ function timingSafeCompare(a, b) {
               `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}; HttpOnly; SameSite=Lax; Path=/; Max-Age=${Math.floor(SESSION_TTL_MS / 1000)}`
             )
             res.statusCode = 200
-            res.end(JSON.stringify({ token, email: candidateEmail, expiresAt }))
+            res.end(JSON.stringify({ token, userId: rawIdentifier, expiresAt }))
           })
       }
     }
@@ -164,7 +188,12 @@ function timingSafeCompare(a, b) {
       const env = loadEnv(mode, process.cwd(), '')
       const configuredPassword = (env.ADMIN_PASSWORD || '').trim()
       const configuredEmail = (env.ADMIN_EMAIL || '').trim()
-      const middleware = createAdminLoginMiddleware(configuredPassword, configuredEmail)
+      const configuredUserId = (env.ADMIN_USER_ID || '').trim()
+      const middleware = createAdminLoginMiddleware(
+        configuredPassword,
+        configuredEmail,
+        configuredUserId
+      )
 
       return {
         name: 'darul-bushra-admin-auth',

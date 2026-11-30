@@ -27,7 +27,7 @@ export function AdminPanel({ allBooks = [], allGalleryItems = [], firebaseError 
   // Authentication state (memory / Firebase Auth / HttpOnly server cookie — never localStorage password checks)
   const [authToken, setAuthToken] = useState(null)
   const [isCheckingSession, setIsCheckingSession] = useState(true)
-  const [email, setEmail] = useState('')
+  const [userId, setUserId] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)
   const [isLoggingIn, setIsLoggingIn] = useState(false)
@@ -92,12 +92,12 @@ export function AdminPanel({ allBooks = [], allGalleryItems = [], firebaseError 
       setAuthError('')
       setIsLoggingIn(true)
       try {
-        const result = await loginAdmin({ email, password })
+        const result = await loginAdmin({ userId, password })
         setAuthToken(result.token)
         setPassword('')
         setShowPassword(false)
       } catch (err) {
-        setAuthError(err?.message || 'Incorrect email or password.')
+        setAuthError(err?.message || 'Incorrect User ID or password.')
       } finally {
         setIsLoggingIn(false)
       }
@@ -286,16 +286,16 @@ export function AdminPanel({ allBooks = [], allGalleryItems = [], firebaseError 
             ) : (
               <form onSubmit={handleLogin} className="db-admin-login-form">
                 <div className="db-form-group">
-                  <label htmlFor="admin-email-input" className="db-form-label">
-                    Admin Email
+                  <label htmlFor="admin-user-id-input" className="db-form-label">
+                    User ID
                   </label>
                   <input
-                    type="email"
-                    id="admin-email-input"
+                    type="text"
+                    id="admin-user-id-input"
                     className="db-form-input"
-                    placeholder="Enter admin email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter Admin User ID"
+                    value={userId}
+                    onChange={(e) => setUserId(e.target.value)}
                     disabled={isLoggingIn}
                     autoComplete="username"
                     autoFocus

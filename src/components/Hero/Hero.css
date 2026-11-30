@@ -33,15 +33,71 @@
   line-height: 1.1;
   color: var(--color-deep-charcoal, #2B2724);
   letter-spacing: -0.5px;
-  margin: 0 0 20px;
+  margin: 0 0 18px;
+}
+
+.ph-hero-title--art {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 0 14px;
+}
+
+.ph-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.ph-hero-calligraphy-frame {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  animation: phHeroReveal 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ph-hero-title-img {
+  display: block;
+  width: 116%;
+  max-width: none;
+  height: auto;
+  margin: -13% -8% -11%;
+  mix-blend-mode: multiply;
+  filter: contrast(1.08);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.ph-hero-gold-rule {
+  width: 72px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--color-antique-gold, #BA8B4E) 0%, rgba(186, 139, 78, 0.2) 100%);
+  margin: 0 0 18px;
+}
+
+@keyframes phHeroReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .ph-hero-desc {
-  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
-  font-size: 15.5px;
-  line-height: 1.65;
-  color: var(--color-secondary-text, #7A7570);
-  margin: 0 0 32px;
+  font-family: var(--font-arabic, 'Amiri', 'Traditional Arabic', serif);
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  line-height: 1.7;
+  color: var(--color-deep-charcoal, #2B2724);
+  margin: 0 0 28px;
   max-width: 480px;
 }
 
@@ -250,6 +306,16 @@
     padding-right: 0;
   }
 
+  .ph-hero-title--art {
+    max-width: 360px;
+    margin-inline: auto;
+  }
+
+  .ph-hero-gold-rule {
+    background: linear-gradient(90deg, transparent 0%, var(--color-antique-gold, #BA8B4E) 50%, transparent 100%);
+    margin-inline: auto;
+  }
+
   .ph-hero-desc {
     max-width: 600px;
   }
@@ -330,5 +396,11 @@
 
   .ph-arch-book-wrapper {
     max-width: 76px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ph-hero-calligraphy-frame {
+    animation: none;
   }
 }
