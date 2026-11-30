@@ -3,17 +3,23 @@
   publish = "dist"
   functions = "netlify/functions"
 
+[functions]
+  node_bundler = "esbuild"
+
 [[redirects]]
   from = "/api/admin-login"
   to = "/.netlify/functions/admin-login"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/api/admin-session"
   to = "/.netlify/functions/admin-session"
   status = 200
+  force = true
 
 [[redirects]]
   from = "/api/admin-logout"
   to = "/.netlify/functions/admin-logout"
   status = 200
+  force = true

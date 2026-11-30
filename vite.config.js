@@ -188,7 +188,7 @@ function timingSafeCompare(a, b) {
       const env = loadEnv(mode, process.cwd(), '')
       const configuredPassword = (env.ADMIN_PASSWORD || '').trim()
       const configuredEmail = (env.ADMIN_EMAIL || '').trim()
-      const configuredUserId = (env.ADMIN_USER_ID || '').trim()
+      const configuredUserId = (env.ADMIN_USER_ID || 'darulbushra admin').trim()
       const middleware = createAdminLoginMiddleware(
         configuredPassword,
         configuredEmail,

@@ -20,11 +20,18 @@ export function timingSafeCompare(a, b) {
   return crypto.timingSafeEqual(hashA, hashB)
 }
 
+function readServerEnv(name) {
+  const netlifyEnv = typeof globalThis !== 'undefined' ? globalThis.Netlify?.env : undefined
+  const netlifyVal =
+    netlifyEnv && typeof netlifyEnv.get === 'function' ? netlifyEnv.get(name) : undefined
+  return String(netlifyVal ?? process.env[name] ?? '').trim()
+}
+
 export function getServerAuthConfig() {
-  const configuredPassword = (process.env.ADMIN_PASSWORD || '').trim()
-  const configuredUserId = (process.env.ADMIN_USER_ID || 'darulbushra admin').trim()
-  const configuredEmail = (process.env.ADMIN_EMAIL || '').trim()
-  const explicitSecret = (process.env.ADMIN_SESSION_SECRET || '').trim()
+  const configuredPassword = readServerEnv('ADMIN_PASSWORD')
+  const configuredUserId = readServerEnv('ADMIN_USER_ID') || 'darulbushra admin'
+  const configuredEmail = readServerEnv('ADMIN_EMAIL')
+  const explicitSecret = readServerEnv('ADMIN_SESSION_SECRET')
 
   const signingKey = explicitSecret
     ? crypto.createHash('sha256').update(explicitSecret).digest()
