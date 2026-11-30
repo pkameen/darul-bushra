@@ -40,7 +40,7 @@ const firebaseConfig = {
   appId: (env.VITE_FIREBASE_APP_ID || '').trim() || undefined
 }
 
-const ADMIN_AUTH_ENDPOINT = (env.VITE_ADMIN_AUTH_ENDPOINT || '').trim()
+const ADMIN_AUTH_ENDPOINT = (env.VITE_ADMIN_AUTH_ENDPOINT || '/api/admin-login').trim()
 const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024 // 5 MB
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 
