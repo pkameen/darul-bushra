@@ -109,7 +109,8 @@ export function KitabsShowcase({
                             >
                               {showcaseBooks.map((book) => {
                                 const isAdded = addedBookId === book.id
-                                const authorText = book.author ? `By : ${book.author}` : ''
+                                const scholarName = (book.scholarName || '').trim()
+                                const scholarText = scholarName ? `By ${scholarName}` : ''
                                 const hasValidImage = Boolean(book.coverImage) && !brokenImages[book.id]
                                 return (
                     <div
@@ -123,7 +124,7 @@ export function KitabsShowcase({
                           handleBookCardClick(book)
                         }
                       }}
-                      aria-label={`${book.title}${book.author ? ` by ${book.author}` : ''}`}
+                      aria-label={`${book.title}${scholarName ? ` by ${scholarName}` : ''}`}
                     >
                       {/* Left: Book Cover Image */}
                       <div className="ph-book-cover-frame">
@@ -148,7 +149,7 @@ export function KitabsShowcase({
                         {book.subtitle && (
                           <div className="ph-book-subtitle">{book.subtitle}</div>
                         )}
-                        {authorText && <div className="ph-book-author">{authorText}</div>}
+                        {scholarText && <div className="ph-book-author">{scholarText}</div>}
 
                         <div className="ph-book-rating-price">
                           {book.rating && (

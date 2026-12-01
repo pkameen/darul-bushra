@@ -38,7 +38,7 @@
 
 .ph-hero-title--art {
   width: 100%;
-  max-width: 440px;
+  max-width: 400px;
   margin: 0 0 14px;
 }
 
@@ -63,10 +63,10 @@
 
 .ph-hero-title-img {
   display: block;
-  width: 116%;
-  max-width: none;
+  width: 100%;
+  max-width: 100%;
   height: auto;
-  margin: -13% -8% -11%;
+  margin: -6% 0 -5%;
   mix-blend-mode: multiply;
   filter: contrast(1.08);
   user-select: none;
@@ -86,6 +86,7 @@
     opacity: 0;
     transform: translateY(10px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
@@ -134,11 +135,38 @@
   transform: translateX(4px);
 }
 
-/* Right Column — 3 Arch Pedestals */
+/* Right Column — 3 Arch Pedestals Slider */
 .ph-hero-right {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.ph-arches-viewport {
+  width: 100%;
+  overflow: hidden;
+  padding-top: 14px;
+  margin-top: -14px;
+  padding-bottom: 10px;
+}
+
+.ph-arches-track {
+  display: flex;
+  width: 100%;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.ph-arches-track--reduced {
+  transition: none;
+}
+
+.ph-arches-slide {
+  flex: 0 0 100%;
+  width: 100%;
+  min-width: 100%;
 }
 
 .ph-arches-row {
@@ -147,6 +175,7 @@
   justify-content: center;
   gap: 22px;
   width: 100%;
+  min-height: 370px;
 }
 
 .ph-arch-card {
@@ -165,9 +194,24 @@
 }
 
 .ph-arch-card:hover,
-.ph-arch-card--active {
+.ph-arch-card:focus-visible {
   transform: translateY(-8px);
   box-shadow: 0 16px 32px rgba(35, 25, 15, 0.1);
+}
+
+.ph-arch-card:focus-visible {
+  outline: 2px solid var(--color-antique-gold, #BA8B4E);
+  outline-offset: 2px;
+}
+
+.ph-arch-card--skeleton {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.ph-arch-card--skeleton:hover {
+  transform: none;
+  box-shadow: 0 10px 24px rgba(35, 25, 15, 0.05);
 }
 
 .ph-arch-card:nth-child(2) {
@@ -210,19 +254,49 @@
   font-size: 24px;
 }
 
-/* Pagination Dots */
+/* Slider Controls & Indicators */
+.ph-hero-slider-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 16px;
+}
+
+.ph-hero-nav-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #DFD8CC;
+  background-color: rgba(255, 253, 249, 0.85);
+  color: var(--color-deep-charcoal, #2B2724);
+  font-size: 16px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0 0 2px;
+  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.ph-hero-nav-btn:hover {
+  border-color: var(--color-antique-gold, #BA8B4E);
+  color: var(--color-antique-gold, #BA8B4E);
+  background-color: #FFFDF9;
+}
+
 .ph-hero-dots {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 26px;
 }
 
 .ph-hero-dot {
   width: 7px;
   height: 7px;
-  border-radius: 50%;
+  border-radius: 999px;
   background-color: #D3CDC4;
   border: none;
   padding: 0;
@@ -231,8 +305,38 @@
 }
 
 .ph-hero-dot--active {
+  width: 20px;
   background-color: var(--color-antique-gold, #BA8B4E);
-  transform: scale(1.2);
+}
+
+/* Hero Empty State */
+.ph-hero-empty-state {
+  width: 100%;
+  max-width: 440px;
+  min-height: 260px;
+  border-radius: 96px 96px 16px 16px;
+  background-color: #F3EFE7;
+  border: 1px dashed #DFD7C8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px 24px;
+}
+
+.ph-hero-empty-ornament {
+  font-size: 22px;
+  color: var(--color-antique-gold, #BA8B4E);
+  margin-bottom: 10px;
+}
+
+.ph-hero-empty-text {
+  font-family: var(--font-serif, 'Playfair Display', Georgia, serif);
+  font-size: 16px;
+  color: var(--color-secondary-text, #7A7570);
+  margin: 0;
+  line-height: 1.5;
 }
 
 /* Author Quick-Access Row */
@@ -307,7 +411,7 @@
   }
 
   .ph-hero-title--art {
-    max-width: 360px;
+    max-width: 340px;
     margin-inline: auto;
   }
 
@@ -336,6 +440,7 @@
 
   .ph-arches-row {
     gap: 14px;
+    min-height: 290px;
   }
 
   .ph-arch-card {
@@ -378,8 +483,13 @@
     padding: 0 16px;
   }
 
+  .ph-hero-title--art {
+    max-width: 270px;
+  }
+
   .ph-arches-row {
     gap: 8px;
+    min-height: 214px;
   }
 
   .ph-arch-card {
@@ -400,7 +510,11 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ph-hero-calligraphy-frame {
+  .ph-hero-calligraphy-frame,
+  .ph-arches-track,
+  .ph-arch-card,
+  .ph-arch-book-img {
     animation: none;
+    transition: none;
   }
 }

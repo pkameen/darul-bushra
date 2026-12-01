@@ -333,9 +333,12 @@
 }
 
 .db-catalogue-scholar {
-  font-size: 12px;
-  color: #25241F;
-  margin-bottom: 6px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 14.5px;
+  font-style: italic;
+  color: #777268;
+  margin: 0 0 8px;
+  line-height: 1.35;
 }
 
 .db-catalogue-binding {
@@ -549,8 +552,8 @@
   }
 
   .db-catalogue-scholar {
-    font-size: 11px;
-    margin-bottom: 4px;
+    font-size: 12.5px;
+    margin: 0 0 5px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;

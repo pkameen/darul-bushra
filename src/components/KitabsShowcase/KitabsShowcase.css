@@ -154,6 +154,7 @@
 .ph-book-author {
   font-family: var(--font-sans, sans-serif);
   font-size: 12.5px;
+  font-style: italic;
   color: var(--color-secondary-text, #7A7570);
   margin: 0 0 10px;
   white-space: nowrap;

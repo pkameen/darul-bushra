@@ -178,9 +178,12 @@
 }
 
 .db-modal-author {
-  font-size: 13.5px;
-  color: #25241F;
-  margin-bottom: 20px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 17px;
+  font-style: italic;
+  color: #777268;
+  margin: 0 0 20px;
+  line-height: 1.4;
 }
 
 .db-modal-label {

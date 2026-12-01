@@ -70,7 +70,7 @@ export function CartProvider({ children }) {
           id: book.id,
           title: book.title,
           subtitle: book.subtitle || '',
-          author: book.author || '',
+          scholarName: book.scholarName || '',
           volumes: book.volumes || '',
           price: numericPrice,
           coverImage: book.coverImage || '',

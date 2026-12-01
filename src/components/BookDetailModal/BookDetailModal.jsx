@@ -73,7 +73,7 @@ export function BookDetailModal({ book, onClose, onAddToCart }) {
 
           {/* Book Editorial Information */}
           <div className="db-modal-info">
-            {book.featured && (
+            {book.isFeatured === true && (
               <div className="db-modal-category">
                 <span className="db-featured-tag">✦ Featured Masterwork</span>
               </div>
@@ -82,10 +82,11 @@ export function BookDetailModal({ book, onClose, onAddToCart }) {
             <h2 id="modal-book-title" className="db-modal-title">{book.title}</h2>
             {book.subtitle && <p className="db-modal-subtitle">{book.subtitle}</p>}
 
-            <div className="db-modal-author">
-              <span className="db-modal-label">Scholar:</span>
-              <span className="db-modal-value db-author-highlight">{book.author || 'Classical Luminary'}</span>
-            </div>
+            {book.scholarName && (
+              <p className="db-modal-author">
+                By <span className="db-author-highlight">{book.scholarName}</span>
+              </p>
+            )}
 
             <div className="db-modal-specs-grid">
               {book.volumes && (

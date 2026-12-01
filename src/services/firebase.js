@@ -191,6 +191,9 @@ export function normalizeBooks(data) {
       const comparePrice =
         Number.isFinite(parsedCompare) && parsedCompare > 0 ? parsedCompare : null
 
+      const scholarName = String(
+        item.scholarName !== undefined ? item.scholarName : (item.author || '')
+      ).trim()
       const description = String(
         item.description || item.shortDescription || item.fullDescription || ''
       ).trim()
@@ -198,13 +201,17 @@ export function normalizeBooks(data) {
         item.imageUrl || item.coverImage || item.image || ''
       ).trim()
       const isPublished = resolveBookPublished(item)
+      const isFeatured =
+        typeof item.isFeatured === 'boolean'
+          ? item.isFeatured
+          : Boolean(item.featured)
 
       return {
         ...item,
         id,
         title,
         subtitle: String(item.subtitle || item.tagline || '').trim(),
-        author: String(item.author || '').trim(),
+        scholarName,
         description,
         shortDescription: description,
         fullDescription: String(item.fullDescription || description).trim(),
@@ -215,7 +222,8 @@ export function normalizeBooks(data) {
         published: isPublished,
         status: isPublished ? 'published' : 'draft',
         deleted: Boolean(item.deleted),
-        featured: Boolean(item.featured),
+        isFeatured,
+        featured: isFeatured,
         sortOrder:
           typeof item.sortOrder === 'number'
             ? item.sortOrder
@@ -767,16 +775,25 @@ export function getLatestPublishedBooks(booksList, limit = 3) {
 
           const imageUrl = String(bookData.imageUrl || bookData.coverImage || '').trim()
           const description = String(bookData.description || bookData.shortDescription || '').trim()
+          const scholarName = String(
+            bookData.scholarName !== undefined ? bookData.scholarName : (bookData.author || '')
+          ).trim()
           const published =
             typeof bookData.published === 'boolean'
               ? bookData.published
               : bookData.status === 'published'
+          const isFeatured =
+            typeof bookData.isFeatured === 'boolean'
+              ? bookData.isFeatured
+              : Boolean(bookData.featured)
 
           const nowIso = new Date().toISOString()
 
+          const { author: _legacyAuthor, featured: _legacyFeatured, ...cleanBookData } = bookData
           const payload = {
-            ...bookData,
+            ...cleanBookData,
             title: String(bookData.title || '').trim(),
+            scholarName,
             description,
             shortDescription: description,
             price: typeof bookData.price === 'number' ? bookData.price : parseFloat(bookData.price),
@@ -784,6 +801,7 @@ export function getLatestPublishedBooks(booksList, limit = 3) {
             coverImage: imageUrl,
             published,
             status: published ? 'published' : 'draft',
+            isFeatured,
             publishedAt: published ? (bookData.publishedAt || nowIso) : (bookData.publishedAt || null),
             createdAt: bookData.createdAt || nowIso,
             updatedAt: nowIso

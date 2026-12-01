@@ -91,6 +91,7 @@ function BookstoreContent({ activeRoute, onNavigate }) {
         <>
           <Hero
             books={publishedBooks}
+            isLoading={isLoadingBooks}
             onNavigate={onNavigate}
             onSelectBook={setSelectedBook}
           />

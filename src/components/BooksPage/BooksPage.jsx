@@ -21,22 +21,34 @@ export function BooksPage({
         const term = searchTerm.toLowerCase()
         const titleMatch = book.title?.toLowerCase().includes(term)
         const subtitleMatch = book.subtitle?.toLowerCase().includes(term)
-        const authorMatch = book.author?.toLowerCase().includes(term)
+        const scholarMatch = book.scholarName?.toLowerCase().includes(term)
         const descMatch = (book.shortDescription || book.fullDescription)?.toLowerCase().includes(term)
-        return titleMatch || subtitleMatch || authorMatch || descMatch
+        return titleMatch || subtitleMatch || scholarMatch || descMatch
       }
       return true
     })
 
-    if (sortBy === 'price-low') {
-      result.sort((a, b) => a.price - b.price)
-    } else if (sortBy === 'price-high') {
-      result.sort((a, b) => b.price - a.price)
-    } else if (sortBy === 'title') {
-      result.sort((a, b) => a.title.localeCompare(b.title))
-    } else {
-      result.sort((a, b) => getBookTimestamp(b) - getBookTimestamp(a))
-    }
+    result.sort((a, b) => {
+      const aFeatured = a.isFeatured === true
+      const bFeatured = b.isFeatured === true
+      if (aFeatured !== bFeatured) {
+        return aFeatured ? -1 : 1
+      }
+
+      if (sortBy === 'price-low') {
+        return a.price - b.price
+      }
+      if (sortBy === 'price-high') {
+        return b.price - a.price
+      }
+      if (sortBy === 'title') {
+        return a.title.localeCompare(b.title)
+      }
+
+      const timeDiff = getBookTimestamp(b) - getBookTimestamp(a)
+      if (timeDiff !== 0) return timeDiff
+      return (a.sortOrder || 0) - (b.sortOrder || 0)
+    })
 
     return result
   }, [books, searchTerm, sortBy])
@@ -210,7 +222,7 @@ export function BooksPage({
                         </div>
                       )}
                       <div className="db-catalogue-cover-frame" />
-                      {book.featured && (
+                      {book.isFeatured === true && (
                         <span className="db-catalogue-featured-badge">Featured</span>
                       )}
                     </div>
@@ -223,11 +235,8 @@ export function BooksPage({
                         <p className="db-catalogue-book-subtitle">{book.subtitle}</p>
                       )}
 
-                      {book.author && (
-                        <div className="db-catalogue-scholar">
-                          <span className="db-scholar-label">Scholar:</span>
-                          <span className="db-scholar-name">{book.author}</span>
-                        </div>
+                      {book.scholarName && (
+                        <p className="db-catalogue-scholar">By {book.scholarName}</p>
                       )}
 
                       {book.volumes && (

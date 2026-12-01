@@ -17,8 +17,10 @@ import './AdminPanel.css'
 const EMPTY_BOOK_FORM = {
   id: '',
   title: '',
+  scholarName: '',
   description: '',
   price: '',
+  isFeatured: false,
   existingImageUrl: '',
   createdAt: '',
 }
@@ -130,12 +132,18 @@ export function AdminPanel({ allBooks = [], allGalleryItems = [], firebaseError 
 
     const handleOpenEditBook = (book) => {
       const currentImage = book.imageUrl || book.coverImage || ''
+      const isFeatured =
+        typeof book.isFeatured === 'boolean'
+          ? book.isFeatured
+          : Boolean(book.featured)
       setEditingBook(book)
       setFormData({
         id: book.id,
         title: book.title || '',
+        scholarName: book.scholarName || book.author || '',
         description: book.description || book.shortDescription || '',
         price: book.price !== undefined && book.price !== null ? String(book.price) : '',
+        isFeatured,
         existingImageUrl: currentImage,
         createdAt: book.createdAt || '',
       })
@@ -174,6 +182,7 @@ export function AdminPanel({ allBooks = [], allGalleryItems = [], firebaseError 
       setActionError('')
 
       const trimmedTitle = formData.title.trim()
+      const trimmedScholarName = formData.scholarName.trim()
       const trimmedDesc = formData.description.trim()
       const numericPrice = parseFloat(formData.price)
 
@@ -199,13 +208,16 @@ export function AdminPanel({ allBooks = [], allGalleryItems = [], firebaseError 
           finalImageUrl = await uploadBookImageToStorage(selectedFile, authToken)
         }
 
+        const { author: _legacyAuthor, featured: _legacyFeatured, ...baseBook } = editingBook || {}
         const payload = {
-          ...(editingBook || {}),
+          ...baseBook,
           id: formData.id,
           title: trimmedTitle,
+          scholarName: trimmedScholarName,
           description: trimmedDesc,
           shortDescription: trimmedDesc,
           price: numericPrice,
+          isFeatured: Boolean(formData.isFeatured),
           imageUrl: finalImageUrl,
           coverImage: finalImageUrl,
           published: publishNow,
@@ -529,6 +541,23 @@ export function AdminPanel({ allBooks = [], allGalleryItems = [], firebaseError 
                   />
                 </div>
 
+                {/* C. SCHOLAR / AUTHOR NAME */}
+                <div className="db-form-field">
+                  <label className="db-field-label" htmlFor="field-book-scholar">
+                    Scholar / Author Name
+                  </label>
+                  <input
+                    type="text"
+                    id="field-book-scholar"
+                    className="db-field-input"
+                    placeholder="Enter scholar or author full name"
+                    value={formData.scholarName}
+                    onChange={(e) =>
+                      setFormData((prev) => ({ ...prev, scholarName: e.target.value }))
+                    }
+                  />
+                </div>
+
                 {/* C. SHORT DESCRIPTION */}
                 <div className="db-form-field">
                   <label className="db-field-label" htmlFor="field-book-description">
@@ -546,7 +575,7 @@ export function AdminPanel({ allBooks = [], allGalleryItems = [], firebaseError 
                   />
                 </div>
 
-                {/* D. BOOK PRICE (INR) */}
+                {/* E. BOOK PRICE (INR) */}
                 <div className="db-form-field">
                   <label className="db-field-label" htmlFor="field-book-price">
                     Book Price (INR ₹) <span className="db-required-mark">*</span>
@@ -567,6 +596,32 @@ export function AdminPanel({ allBooks = [], allGalleryItems = [], firebaseError 
                       required
                     />
                   </div>
+                </div>
+
+                {/* F. FEATURED / PINNED BOOK */}
+                <div className="db-form-field">
+                  <label className="db-featured-toggle-card" htmlFor="field-book-featured">
+                    <div className="db-featured-toggle-text">
+                      <span className="db-field-label db-featured-toggle-title">
+                        Featured / Pinned Book
+                      </span>
+                      <span className="db-field-hint">
+                        Featured books appear before regular books in the Shop.
+                      </span>
+                    </div>
+                    <div className="db-featured-switch-wrap">
+                      <input
+                        type="checkbox"
+                        id="field-book-featured"
+                        className="db-featured-checkbox"
+                        checked={Boolean(formData.isFeatured)}
+                        onChange={(e) =>
+                          setFormData((prev) => ({ ...prev, isFeatured: e.target.checked }))
+                        }
+                      />
+                      <span className="db-featured-switch-track" aria-hidden="true" />
+                    </div>
+                  </label>
                 </div>
 
                 {/* Form Actions */}
@@ -614,6 +669,7 @@ export function AdminPanel({ allBooks = [], allGalleryItems = [], firebaseError 
               ) : (
                 allBooks.map((book) => {
                   const isPublished = book.published === true || book.status === 'published'
+                  const isFeatured = book.isFeatured === true
                   const cover = book.imageUrl || book.coverImage
                   const desc = book.description || book.shortDescription
                   return (
@@ -640,7 +696,16 @@ export function AdminPanel({ allBooks = [], allGalleryItems = [], firebaseError 
                             >
                               {isPublished ? 'Published' : 'Draft'}
                             </span>
+                            {isFeatured && (
+                              <span className="db-table-featured-pill">
+                                ✦ Featured
+                              </span>
+                            )}
                           </div>
+
+                          {book.scholarName && (
+                            <div className="db-manage-book-scholar">By {book.scholarName}</div>
+                          )}
 
                           {desc && <p className="db-manage-book-desc">{desc}</p>}
 
